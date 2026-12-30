@@ -4,6 +4,8 @@ These are future verification cases, **not test results**. IDs match the [PRD](P
 
 **Methods:** F = functional fixture; B = browser compatibility; P = performance/resource measurement; S = security, privacy or data-integrity check; M = manual verification, including assistive technology. Record build, OS, browser/version, device, input fixture, steps, expected and actual outcome, and evidence. Use synthetic inputs only. Record unsupported cases and their visible fallback. Phase 2 must define supported versions, representative devices and workload budgets before release evaluation.
 
+For UI1–2 use the [design review checklist](UI-UX-DESIGN.md#review-before-extending). In the preview, combine a category with an unmatched query, clear both in one action and verify focus returns to search. Resize with a category selected; selection must remain perceivable without color. With reduced motion the card arrow must remain stationary. Preview checks do not substitute for working-tool journeys.
+
 ## MVP · shared requirements
 
 | ID | Method | Pass condition |
@@ -14,7 +16,7 @@ These are future verification cases, **not test results**. IDs match the [PRD](P
 | UX4 | F, B | Submit an empty transformation and then invalid JSON after a prior success. Each explains the correction, retains entered input and offers no stale output. Correct and retry without refreshing. A different tool remains usable. |
 | PRIV1 | S, B, M | Run the production distribution on a static host without credentials or backend. Inspect requests during discovery, all launch operations, failure, reset and export. Only expected first-party resource or update requests occur; no input-related request, tracker or ad appears. Privacy text distinguishes host metadata from app processing. |
 | PRIV2 | S, B | Use distinct synthetic markers in search, source, decoded markup and results. No markup executes or fetches resources. Inspect URLs, history entries, requests, app logs, browser stores and caches for markers: none persist. Reset or navigate away and back; content is absent. Opening a tool does not read the clipboard. |
-| PRIV3 | S, B | Review stored preferences, cancel clearing, then clear preferences. Confirm defaults return. Seed an unrelated same-origin item and confirm clear-all removes only Civit data, including caches once present. Recheck before fresh setup. Deny storage and complete a text operation; no persistence or deletion success is falsely reported. |
+| PRIV3 | S, B | Review stored preferences, cancel clearing, then clear preferences. Confirm defaults return. On a light system, seed `civit:theme=dark` before first navigation and verify dark startup without errors. Seed an unrelated same-origin item and confirm clear-all removes only Flavio data, including caches once present. Recheck before fresh setup. Deny storage and complete a text operation; no persistence or deletion success is falsely reported. |
 | ASSET1 | B, S | Inspect production assets, styles and request origins. With third-party traffic blocked and an empty cache, render each theme, icons, favicon, fonts, branding and every shipped tool using only local or first-party resources. Repeat offline after preparation at the public gate. |
 | PERF1 | P, B | From a cold profile record shell transfer, time to usable search and first usable tool. Before offline preparation, unrelated tool-specific payloads and optional engines are absent from startup requests. Compare repeated runs against the approved baseline; document any regression and its disposition. |
 | PERF2 | P, B | Repeat a representative large transform, cancellation or failure and reset. Record peak and settled memory where observable, main-thread long tasks, active jobs and retained resources. Confirm controls respond during expensive work, heavy computation is off the UI thread when needed, active job counts return to idle and completed jobs do not accumulate retained inputs, workers or object URLs. |
@@ -39,7 +41,7 @@ These are future verification cases, **not test results**. IDs match the [PRD](P
 | --- | --- | --- |
 | OFF1 | B, M | Start with empty storage online. Interrupt preparation: no ready label. Resume or retry; after confirmed readiness close the app, disable networking and reopen each of the six direct routes. Run its fixture and export locally. Missing resources must not be shown as ready. |
 | OFF2 | B, M | On an install-capable browser, follow instructions, check local app icon and open standalone after preparation while offline. On a browser without installation, no dead install prompt blocks ordinary navigation. |
-| OFF3 | B, S | Simulate quota denial, evict one tool resource and inspect status on next access. Identify the missing item, keep unaffected tools usable and restore it on retry. Defer an update during editing without data loss. Interrupt an update and reopen the prior cached version; complete the update and verify old Civit resources are retired. |
+| OFF3 | B, S | Simulate quota denial, evict one tool resource and inspect status on next access. Identify the missing item, keep unaffected tools usable and restore it on retry. Defer an update during editing without data loss. Interrupt an update and reopen the prior cached version; complete the update and verify old Flavio resources are retired. |
 
 ## Conditional checks · mandatory whenever triggered
 
@@ -59,14 +61,14 @@ These are future verification cases, **not test results**. IDs match the [PRD](P
 | BATCH1 | P, B | Queue two valid files, one invalid and one to cancel. Stay within the approved concurrency bound. Both valid outputs download separately. Correct and retry the failed item without rerunning successes. |
 | FLOW1 | F, S | Pass a resized image to a compatible converter only after confirmation. An incompatible destination is unavailable. Fail the second operation; the prior result remains exportable until the flow is ended, then both are cleared. |
 | DESK1 | B, S, M | Compare launch fixtures with the standalone web build. Launch desktop without a network, deny file access and verify recovery. Confirm native operations are restricted to selected files and permitted actions; the web build works without the wrapper. |
-| CODE1 | F, B | Independently scan the downloaded QR image for `Civit café`; the same text returns. Over-capacity input is rejected without truncation. |
+| CODE1 | F, B | Independently scan the downloaded QR image for `Flavio café`; the same text returns. Over-capacity input is rejected without truncation. |
 | SEC1 | F, S | Compare a known file with a published SHA-256 test vector. Matching and altered expected digests produce distinct outcomes. Invalid digest length is rejected; no claim of authenticity appears. |
 | MATH1 | F | Convert 1.25 km to 1,250 m and 125,000 cm; convert back. Report units and display rounding policy. Reject nonnumeric input. |
 | IMG1 | F, B, P | Resize a 400×200 static image to width 100 with lock on; reopen at 100×50. Check exported bytes match the selected format, both sizes are reported and loss of transparency is disclosed before export. Exercise two supported quality settings. |
 | PDF1 | F, S | Merge labeled pages B then A and reopen in that order. Export page 2 alone and see A. Reject out-of-range and unsupported protected inputs without partial results. |
 | AUD1 | B, P | Inspect a known-duration clip, select an interval and replay the export. Compare its endpoints with the declared tolerance for that codec pair. Refuse an unsupported pair before processing. |
 | VID1 | B, P | Select a labeled frame in a supported test video and reopen the exported image. Verify label and orientation. Unsupported video produces an explanation, not a blank successful image. |
-| CODE2 | F, S | Round-trip `CIVIT-123` through a Code 128 image and read a QR containing a URL. Show the literal value and do not open it. Explain unreadable images. |
+| CODE2 | F, S | Round-trip `FLAVIO-123` through a Code 128 image and read a QR containing a URL. Show the literal value and do not open it. Explain unreadable images. |
 | ART1 | F, M | Choose two known colors, apply the copied declaration to a test surface and compare endpoints with the preview. Invalid colors produce a correction message. |
 
 For performance evidence, keep cold and warm measurements separate. Record device class, browser, cache state, network conditions, input bytes and decoded dimensions where relevant. Repeat identical trials and report variation, not a single fastest run. If a measurement is unavailable, name the gap and use an appropriate alternative before declaring the gate met.
