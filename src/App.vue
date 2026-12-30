@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { categories, filterTools, type Category } from './catalog'
+import { categories, type Category } from './catalog'
 import { changeTheme, notice, theme, type Theme } from './theme'
 
 const route = useRoute()
@@ -10,7 +10,6 @@ const open = ref(false)
 const menu = ref<HTMLButtonElement>()
 const main = ref<HTMLElement>()
 const category = ref<Category>('All')
-const sections = categories.map(name => ({ name, count: filterTools('', name).length }))
 
 watch(() => route.fullPath, () => {
   open.value = false
@@ -55,13 +54,13 @@ function browse(name: Category) {
     <aside aria-label="Browse tools" :class="{ secondary: route.path !== '/' }">
       <div class="categories" role="group" aria-label="Categories">
         <p class="eyebrow">Categories</p>
-        <button v-for="section in sections" :key="section.name" :aria-pressed="route.path === '/' && category === section.name" @click="browse(section.name)">
+        <button v-for="section in categories" :key="section.name" :aria-pressed="route.path === '/' && category === section.name" @click="browse(section.name)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
             <path v-if="section.name === 'Text'" d="M4 8V5h16v3M12 5v14m-4 0h8"/>
             <path v-else-if="section.name === 'Developer'" d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>
             <path v-else d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>
           </svg>
-          {{ section.name === 'All' ? 'All tools' : section.name }}
+          {{ section.label }}
           <span class="count" aria-hidden="true">{{ section.count }}</span>
         </button>
       </div>
