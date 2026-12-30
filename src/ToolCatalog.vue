@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { filterTools, type Category } from './catalog'
+import { categories, categoryLabels, filterTools, type Category } from './catalog'
 
 const query = ref('')
 const props = defineProps<{ category: Category }>()
 const emit = defineEmits<{ resetCategory: [] }>()
 const search = ref<HTMLInputElement>()
 const results = computed(() => filterTools(query.value, props.category))
+const emptyCategory = computed(() => categories.some(section => section.name === props.category && !section.count))
 function reset() {
   query.value = ''
   emit('resetCategory')
@@ -19,7 +20,7 @@ function reset() {
     <div class="intro-line">
       <div>
         <h1>Everyday tools<span>.</span></h1>
-        <p>Convert case, format text or validate JSON.</p>
+        <p>Convert case, format text, validate JSON, convert Base64 text and URL components, or generate a UUID.</p>
       </div>
       <svg class="motif" viewBox="0 0 188 80" aria-hidden="true">
         <circle cx="43" cy="49" r="26" fill="var(--sun)"/>
@@ -35,8 +36,11 @@ function reset() {
     </label>
   </section>
   <div class="results flex flex-wrap items-baseline justify-between gap-2">
-    <h2>{{ category === 'All' ? 'All tools' : category }}</h2>
-    <p role="status">{{ results.length }} {{ results.length === 1 ? 'tool' : 'tools' }}</p>
+    <h2>{{ categoryLabels[category] }}</h2>
+    <p role="status">
+      {{ results.length }} {{ results.length === 1 ? 'tool' : 'tools' }}
+      <span v-if="emptyCategory" class="sr-only">No tools available yet in {{ categoryLabels[category] }}.</span>
+    </p>
   </div>
   <ul v-if="results.length" class="tools grid gap-4">
     <li v-for="tool in results" :key="tool.id" :class="{ 'text-tool': tool.category === 'Text' }">
@@ -47,12 +51,12 @@ function reset() {
         </div>
         <h3>{{ tool.name }}</h3>
         <p>{{ tool.description }}</p>
-        <div class="category flex items-center justify-between"><span>{{ tool.category }}</span><span aria-hidden="true">→</span></div>
+        <div class="category flex items-center justify-between"><span>{{ categoryLabels[tool.category] }}</span><span aria-hidden="true">→</span></div>
       </RouterLink>
     </li>
   </ul>
   <div v-else class="empty text-center">
-    <h3>No matching tools</h3>
+    <h3>{{ emptyCategory ? 'No tools available yet' : 'No matching tools' }}</h3>
     <button class="mt-4" @click="reset">Clear search and filters</button>
   </div>
 </template>
