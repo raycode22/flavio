@@ -7,5 +7,14 @@ export default [
   js.configs.recommended,
   ...ts.configs.recommended,
   ...vue.configs['flat/essential'],
-  { files: ['**/*.vue'], languageOptions: { parserOptions: { parser: ts.parser }, globals: { HTMLButtonElement: 'readonly', HTMLElement: 'readonly', HTMLInputElement: 'readonly' } } },
+  {
+    files: ['**/*.vue'],
+    languageOptions: {
+      parserOptions: { parser: ts.parser },
+      globals: {
+        HTMLButtonElement: 'readonly', HTMLElement: 'readonly', HTMLInputElement: 'readonly',
+        HTMLTextAreaElement: 'readonly', Worker: 'readonly', URL: 'readonly', MessageEvent: 'readonly', window: 'readonly',
+      },
+    },
+  },
 ]
