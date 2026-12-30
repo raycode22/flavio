@@ -3,7 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import ToolCatalog from './ToolCatalog.vue'
 import InfoPage from './InfoPage.vue'
-import { tools } from './catalog'
+import { toolRoute, tools } from './catalog'
 import './style.css'
 
 const router = createRouter({
@@ -11,7 +11,7 @@ const router = createRouter({
   routes: [
     { path: '/', component: ToolCatalog, meta: { title: 'Tool catalog' } },
     { path: '/privacy', component: InfoPage, name: 'privacy', meta: { title: 'Privacy & data' } },
-    ...tools.map(tool => ({ path: tool.route, component: InfoPage, props: { tool }, meta: { title: tool.name } })),
+    ...tools.map(toolRoute),
     { path: '/:pathMatch(.*)*', component: InfoPage, meta: { title: 'Page not found' } },
   ],
 })
