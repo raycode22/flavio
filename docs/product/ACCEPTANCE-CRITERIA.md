@@ -14,11 +14,17 @@ For UI1–2 use the [design review checklist](UI-UX-DESIGN.md#review-before-exte
 
 **Phase 6B · DEV1:** The [JSON fixtures](../../tests/jsonFormatter.test.ts) passed both modes of the DEV1 example below. [Browser journeys](../../tests/jsonFormatter.spec.ts) verified error recovery, stale-result protection, cancellation and exact UTF-8 downloads. All three internal MVP tools are implemented; [manual checks and owner review](../development/DEVELOPMENT.md#phase-6b-dev1) remain open.
 
+**Phase 6C · DEV2:** The [Base64 fixtures](../../tests/base64Text.test.ts) passed in both directions. [Browser journeys](../../tests/base64Text.spec.ts) checked discovery, keyboard recovery, invalidation, export, privacy and navigation. See [measurements and manual gaps](../development/DEVELOPMENT.md#phase-6c-dev2). This does not close the public gate.
+
+**Phase 6D · DEV3:** [Component fixtures](../../tests/urlComponent.test.ts) and [browser journeys](../../tests/urlComponent.spec.ts) passed the DEV3 case below. See [verification and manual gaps](../development/DEVELOPMENT.md#phase-6d-dev3).
+
+**Phase 6E · DEV4:** [UUID fixtures](../../tests/uuidGenerator.test.ts) and [browser journeys](../../tests/uuidGenerator.spec.ts) passed the automated checks below. See [measurements and manual gaps](../development/DEVELOPMENT.md#phase-6e-dev4).
+
 ## MVP · shared requirements
 
 | ID | Method | Pass condition |
 | --- | --- | --- |
-| UX1 | B, M | Search `  TrIm  ` and find the formatter; browse Developer and find JSON; enter an unmatched string and clear it to restore all shipped tools. Open a result directly, reload and use Back from catalog navigation. No empty category or future tool is offered. |
+| UX1 | B, M | Search `  TrIm  ` and find the formatter; browse Coding Tools and find JSON; enter an unmatched string and clear it to restore all shipped tools. Open a result directly, reload and use Back from catalog navigation. Verify all seven [categories](TOOL-CATALOG.md#sidebar-categories) in order after All tools. Check Text Tools and Coding Tools placement and totals independent of search. Each empty category shows zero, announces its empty state, preserves the query and loads no tool or route. No placeholder tool is offered at launch. |
 | UX2 | F, M | Open each launch tool. Its purpose, local handling, labeled controls, action, result and reset are identifiable. Change input or settings after success: the old output cannot be copied or exported as current. Rerunning uses the new values. |
 | UX3 | B, M | Copy a Unicode result and compare pasted text. Deny clipboard permission: no false success, and manual selection works. Download and reopen the UTF-8 result with the advertised extension; content matches the output. Reset returns to initial settings with no data or errors. |
 | UX4 | F, B | Submit an empty transformation and then invalid JSON after a prior success. Each explains the correction, retains entered input and offers no stale output. Correct and retry without refreshing. A different tool remains usable. |
@@ -39,9 +45,9 @@ For UI1–2 use the [design review checklist](UI-UX-DESIGN.md#review-before-exte
 | TXT1 | MVP · F | Uppercase `Été 42!` → `ÉTÉ 42!`; lowercase that result → `été 42!`. Preserve line breaks and surrounding spaces. |
 | TXT2 | MVP · F | For lines `  a  b  `, a blank line and a tab followed by `c `, output `a  b`, a blank line and `c` separated by LF. A spaces-only input reports an empty result, not a crash. |
 | DEV1 | MVP · F, S | Format and compact `{"n":9007199254740993,"n":1e3,"s":"a  b"}`. Check two-space indentation in formatted output and exact original tokens in compact output. Accept `null`. Reject `{"x":}` with a location and no replacement value. Reopen a downloaded `.json` result and compare. |
-| DEV2 | Public · F, S | `café` encodes to `Y2Fmw6k=` and decodes back. Reject `%%%`, `YQ=` and `/w==` as malformed or non-UTF-8 without replacement characters or stale output. |
-| DEV3 | Public · F, S | `a+b /é` becomes `a%2Bb%20%2F%C3%A9` and reverses exactly. Decoding `+` keeps `+`. Reject `%ZZ` and `%FF`. No navigation or URL fetch occurs. |
-| DEV4 | Public · F, B, S | Each Generate action produces one lowercase hexadecimal UUID with group lengths 8-4-4-4-12, third group beginning `4`, fourth beginning `8`, `9`, `a` or `b`. Verify secure platform randomness is used. Without it, no identifier is returned. |
+| DEV2 | Public · F, S | `café` encodes to `Y2Fmw6k=` and decodes back. Reject empty input in either mode and unpaired surrogates on encode. Preserve whitespace and leading U+FEFF in text. Reject `%%%`, `YQ=`, `YR==`, URL-safe characters and whitespace on decode. Reject `/w==` as invalid UTF-8 without substitution. Keep the source for retry; edits, mode changes and failures must clear output and disable export. Verify exact UTF-8 `flavio-base64.txt` bytes including decoded CRLF. |
+| DEV3 | Public · F, S | `a+b /é` becomes `a%2Bb%20%2F%C3%A9` and reverses exactly. Encode `!'()*` as `%21%27%28%29%2A`. Decoding `+` keeps `+`; `%252F` becomes `%2F`. Reject empty input, incomplete Unicode, `%ZZ` and `%FF` without losing the source. Edits, direction changes and failure leave no exportable result. Retry and check exact UTF-8 `flavio-url-component.txt` bytes beyond the preview. No navigation or URL fetch occurs. |
+| DEV4 | Public · F, B, S | Each Generate action produces one lowercase hexadecimal UUID with group lengths 8-4-4-4-12, third group beginning `4`, fourth beginning `8`, `9`, `a` or `b`. Verify one secure-context `crypto.randomUUID()` call per action, none on entry or reset, and no automatic copy. An insecure context, absent API, exception or invalid return leaves an actionable error, no identifier and disabled exports. Retry successfully. Verify `flavio-uuid.txt` contains only the current identifier. |
 
 ## Public release · offline and installation
 
