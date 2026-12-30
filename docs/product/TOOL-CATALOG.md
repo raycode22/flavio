@@ -2,18 +2,34 @@
 
 This is the scope list, not a list of implemented tools. Each row has a matching [acceptance check](ACCEPTANCE-CRITERIA.md). A tool appears once under its primary category; aliases help discovery. The [PRD](PRODUCT-REQUIREMENTS.md) owns shared behavior and release rules.
 
+## Sidebar categories
+
+**All tools** clears the category filter. The ordered filters below are navigation, not a commitment to release additional tools. Counts include visible development previews, not just working tools.
+
+| Category | Available | Upcoming in the preview |
+| --- | --- | --- |
+| Image Tools | None yet | — |
+| Video and Music/Audio Tools | None yet | — |
+| Text Tools | TXT1, TXT2 | — |
+| PDF Tools | None yet | — |
+| Coding Tools | DEV1, DEV2, DEV3, DEV4 | — |
+| Security Tools | None yet | — |
+| QR & Barcode Tools | None yet | — |
+
+The five empty categories have no cards or routes. The post-launch and long-term candidates below do not populate them.
+
 ## Must Have · launch tools
 
 The internal MVP has three tools. The initial public release has six total. They accept typed or pasted text, except the generator. All return selectable text and a UTF-8 text download, with a JSON download for formatted JSON. No file importer, engine, network lookup or history is necessary.
 
 | ID | Gate · category | Tool and search aliases | Input → expected result and limits |
 | --- | --- | --- | --- |
-| TXT1 | MVP · Text | Case converter · uppercase, lowercase | Nonempty text → chosen Unicode upper or lower case, preserving punctuation and whitespace. No locale-specific or title-case promise. |
-| TXT2 | MVP · Text | Text formatter · trim, clean whitespace | Multiline text → remove spaces and tabs at line edges, preserving internal spacing, lines and blank lines. Normalize line endings to LF. Reject empty input; an all-whitespace result may be empty and must be identified as such. |
-| DEV1 | MVP · Developer | JSON Formatter and Validator · `/tools/json-formatter` · pretty print, minify | One JSON value → valid or invalid status and, if valid, Pretty (two spaces per level) or Compact output. Change insignificant whitespace only; preserve token spelling, order, duplicate keys, strings and numeric precision. Report line and column on malformed input. No schema validation or silent repair. |
-| DEV2 | Public · Developer | Base64 text · encode, decode | Unicode text ↔ standard padded Base64 of UTF-8 bytes. Reject malformed alphabet, padding or invalid decoded UTF-8. No binary uploads, URL-safe variant or encryption claim. |
-| DEV3 | Public · Developer | URL component · percent encode, decode | Text ↔ UTF-8 percent-encoded component. Leave only letters A–Z/a–z, digits and `-._~` unescaped. Space is `%20`; literal plus is not a form space. Reject malformed escapes and invalid UTF-8. Never visit a decoded address. |
-| DEV4 | Public · Developer | UUID generator · GUID, random ID | Generate one lowercase version 4 UUID per deliberate action using established cryptographically secure platform randomness. No insecure fallback, automatic copying or uniqueness guarantee. |
+| TXT1 | MVP · Text Tools | Case converter · uppercase, lowercase | Nonempty text → chosen Unicode upper or lower case, preserving punctuation and whitespace. No locale-specific or title-case promise. |
+| TXT2 | MVP · Text Tools | Text formatter · trim, clean whitespace | Multiline text → remove spaces and tabs at line edges, preserving internal spacing, lines and blank lines. Normalize line endings to LF. Reject empty input; an all-whitespace result may be empty and must be identified as such. |
+| DEV1 | MVP · Coding Tools | JSON Formatter and Validator · `/tools/json-formatter` · pretty print, minify | One JSON value → valid or invalid status and, if valid, Pretty (two spaces per level) or Compact output. Change insignificant whitespace only; preserve token spelling, order, duplicate keys, strings and numeric precision. Report line and column on malformed input. No schema validation or silent repair. |
+| DEV2 | Public · Coding Tools | Base64 text · `/tools/base64` · encode, decode | Nonempty Unicode text ↔ canonical standard padded Base64 of UTF-8 bytes. Preserve text whitespace and a leading U+FEFF. Reject malformed Unicode, Base64 whitespace, invalid alphabet, incorrect padding, nonzero unused bits and invalid UTF-8. No binary uploads, URL-safe variant or encryption claim. |
+| DEV3 | Public · Coding Tools | URL component · `/tools/url-component` · percent encode, decode | Nonempty Unicode text ↔ one UTF-8 percent-encoded component. Encode with uppercase hex. Leave only letters A–Z/a–z, digits and `-._~` unescaped. Encode space as `%20` and plus as `%2B`. Decode once, keeping literal `+` unchanged. Reject incomplete Unicode, malformed escapes and invalid UTF-8. Never visit a decoded address. |
+| DEV4 | Public · Coding Tools | UUID generator · `/tools/uuid` · GUID, random ID | Generate one lowercase version 4 UUID per deliberate action using `crypto.randomUUID()` in a secure context. Validate the format, version and variant before replacing the result. No settings or batches. No insecure fallback, automatic copying or uniqueness guarantee. |
 
 For text transformations, an empty source needs an actionable message rather than a successful run. Showing, copying and downloading literal results must not execute them. Whitespace significant to an operation must not be silently trimmed by the shared interface.
 
