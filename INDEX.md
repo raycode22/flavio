@@ -1,6 +1,6 @@
 # Flavio project index
 
-Phase 1 defines the accepted scope. Phase 2 records validation and architecture decisions. The [repository overview](README.md) explains how to run the discovery preview.
+Phase 1 defines the accepted scope. Phase 2 records validation and architecture decisions. The [repository overview](README.md) explains how to run the development preview.
 
 | Start here | Authoritative for |
 | --- | --- |
@@ -28,4 +28,8 @@ For a change, follow the requirement or tool ID to its acceptance check. Update 
 
 ## Phase 4 · Discovery
 
-[Implementation and verification](docs/development/DEVELOPMENT.md#phase-4-discovery) · Local search, category filtering, recovery and lazy information routes are implemented for six upcoming entries. No working tools ship. See the [UX1 preview checks](docs/product/ACCEPTANCE-CRITERIA.md) and [roadmap](docs/architecture/IMPLEMENTATION-ROADMAP.md). Phase 5 (TXT1) requires separate approval. No deployment or release is authorized.
+[Discovery evidence](docs/development/DEVELOPMENT.md#phase-4-discovery) · Local search, categories, recovery and lazy information routes were verified with six Upcoming entries before TXT1.
+
+## Internal MVP tools · TXT1, TXT2 and DEV1
+
+Available: [Case converter](docs/development/DEVELOPMENT.md#phase-5-txt1) · [Text formatter](docs/development/DEVELOPMENT.md#phase-6a-txt2) · [JSON Formatter and Validator](docs/development/DEVELOPMENT.md#phase-6b-dev1). DEV2–DEV4 remain Upcoming. See [acceptance checks](docs/product/ACCEPTANCE-CRITERIA.md) and the [roadmap](docs/architecture/IMPLEMENTATION-ROADMAP.md) for pending manual review and release gates. No deployment or release is authorized.
