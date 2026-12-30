@@ -1,6 +1,6 @@
 # Flavio project index
 
-Phase 1 defines the accepted scope. Phase 2 records validation and architecture decisions. The [repository overview](README.md) explains how to run the Phase 3 foundation preview.
+Phase 1 defines the accepted scope. Phase 2 records validation and architecture decisions. The [repository overview](README.md) explains how to run the discovery preview.
 
 | Start here | Authoritative for |
 | --- | --- |
@@ -24,4 +24,8 @@ For a change, follow the requirement or tool ID to its acceptance check. Update 
 
 ## Phase 3 · Foundation
 
-[Development guide](docs/development/DEVELOPMENT.md) · Setup, verified dependencies, build and test results, measurements and outstanding gates. [Phase 3.1 verification](docs/development/DEVELOPMENT.md#phase-31-verification) separates the current browser and performance evidence from the original baseline; see the [isolated npm audit](docs/development/NPM-AUDIT.md) for the open tooling risk. The preview contains metadata only. Phase 4 requires explicit approval. No deployment or release is authorized.
+[Development guide](docs/development/DEVELOPMENT.md) · Setup, verified dependencies, build and test results, measurements and outstanding gates. [Phase 3.1 verification](docs/development/DEVELOPMENT.md#phase-31-verification) separates the Phase 3.1 browser and performance evidence from the original baseline; see the [isolated npm audit](docs/development/NPM-AUDIT.md) for the open tooling risk.
+
+## Phase 4 · Discovery
+
+[Implementation and verification](docs/development/DEVELOPMENT.md#phase-4-discovery) · Local search, category filtering, recovery and lazy information routes are implemented for six upcoming entries. No working tools ship. See the [UX1 preview checks](docs/product/ACCEPTANCE-CRITERIA.md) and [roadmap](docs/architecture/IMPLEMENTATION-ROADMAP.md). Phase 5 (TXT1) requires separate approval. No deployment or release is authorized.
