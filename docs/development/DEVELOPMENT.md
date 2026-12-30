@@ -1,6 +1,6 @@
-# Flavio development · Discovery
+# Flavio development · Internal MVP tools
 
-This is a static preview, not the MVP. [Phase 4](../architecture/IMPLEMENTATION-ROADMAP.md) supports discovery of upcoming metadata, not processing. Follow the [UI/UX design specification](../product/UI-UX-DESIGN.md) for the category sidebar, responsive catalog, themes and [local mark](../../public/flavio.svg). The private package is `flavio`. Retain `civit:theme` solely for preference compatibility. App license, hosting and release remain separate decisions.
+This [Phase 6B](../architecture/IMPLEMENTATION-ROADMAP.md) development preview supports local case conversion, text formatting and JSON formatting and validation. The three internal MVP tools are available for review, not signed off. Follow the [UI/UX design specification](../product/UI-UX-DESIGN.md) for the category sidebar, responsive catalog, themes and [local mark](../../public/flavio.svg). The private package is `flavio`. Retain `civit:theme` solely for preference compatibility. App license, hosting and release remain separate decisions.
 
 ## Reproduce
 
@@ -18,8 +18,8 @@ Stop development with Ctrl+C. Run `npm run verify` for lint, Vitest, production 
 
 ## Structure and distribution
 
-- [Entry and history routes](../../src/main.ts) initialize Vue, titles, focus and an error recovery link. [Shell](../../src/App.vue), [catalog view](../../src/ToolCatalog.vue) and [information view](../../src/InfoPage.vue) use semantic controls and [local styles](../../src/style.css). The [typed catalog](../../src/catalog.ts) supplies marks, names, descriptions, aliases, categories and routes. Available entries require their own lazy view loader; Upcoming entries cannot specify one. Until any tool is available, six information routes share the lazy [preview](../../src/ToolPreview.vue). Once a working entry exists, only available entries supply results, categories and routes.
-- [Preferences](../../src/theme.ts) default to system and store only a light/dark override in localStorage under `civit:theme`. No history or query persistence. Reset and clear currently have identical storage scope; extend separately if new data is approved. Hosts still see request metadata.
+- [Entry and history routes](../../src/main.ts) initialize Vue, titles, focus and an error recovery link. [Shell](../../src/App.vue), [catalog view](../../src/ToolCatalog.vue) and [information view](../../src/InfoPage.vue) use semantic controls and [local styles](../../src/style.css). The [typed catalog](../../src/catalog.ts) supplies marks, names, descriptions, aliases, categories and routes. Available entries require their own lazy view loader; Upcoming entries cannot specify one. TXT1, TXT2 and DEV1 have processors. The development catalog explicitly includes DEV2–DEV4 for discovery and shared lazy [information routes](../../src/ToolPreview.vue). The default filter excludes them.
+- [Preferences](../../src/theme.ts) default to system and store only a light/dark override in localStorage under `civit:theme`. No history or query persistence. Theme reset and preference clearing currently have identical storage scope; extend separately if new data is approved. Hosts still see request metadata.
 - Serve **all** of `dist/` at the origin root. Return index HTML for navigation paths including reloads, never for missing assets. Mirror the [preview headers](../../vite.config.ts) at the eventual host; they are not embedded in static files. Revalidate HTML and the unhashed local icon; content-hashed assets may be immutable. No service worker, offline readiness, install prompt or remote fallback.
 
 ## Dependency evidence · 2026-12-29
@@ -109,3 +109,65 @@ Same five-pair Chromium loopback procedure as above; filtering verified after ea
 | --- | --- | ---: | ---: |
 | Cold | 71.3, 45.4, 44.3, 42.0, 55.7 | 45.4 | 45,091 |
 | Reload | 18.2, 18.3, 18.5, 17.3, 19.4 | 18.3 | 1,200 |
+
+## Phase 5 TXT1
+
+Open Text → Case converter, search by name, `uppercase` or `lowercase`, or visit `/tools/case-converter`. The [lazy view](../../src/CaseConverter.vue) owns one [converter](../../src/caseConverter.ts) per visit. Convert uses native Unicode casing, not locale-specific rules. It rejects blank input without trimming valid text. The conversion preserves supplied line endings; browser textareas expose line breaks as LF, so this is not a byte-preserving file editor. Editing text or changing mode clears stale results and feedback. Reset restores uppercase and focuses the source without changing preferences. Unmount and page hide clear tool state.
+
+Copy waits for clipboard success and ignores late responses after edits or reset. If unavailable or denied, select the read-only result manually. Download creates a UTF-8 `flavio-case.txt` Blob only on request and revokes its URL. A failed start leaves the result available. Clipboard and downloaded copies are outside Flavio’s control.
+
+### Verification
+
+Linux x64, isolated Node 26.15.1 and npm 12.2.3, unchanged dependencies. `npm run verify` passed zero-warning ESLint, Vitest 12/12 ([catalog](../../tests/catalog.test.ts) and [conversion](../../tests/caseConverter.test.ts)), strict Vue type checking, Vite 8.4.6 production build and Chromium 161.0.8219.4 15/15. The same [shell](../../tests/shell.spec.ts) and [TXT1](../../tests/caseConverter.spec.ts) specs passed 15/15 in Firefox 162.0.1 and 15/15 in WebKit WPE 27.2 using `npm run test:e2e -- --config <temporary-config>` with two browser projects, local executable paths and the production preview. The checked-in default is Chromium.
+
+- The suite exercised discovery, keyboard operation, exact Unicode fixtures, whitespace, invalidation, validation and retry, reset, literal markup, clipboard success/denial/absence, exact download bytes and failure recovery. Clipboard cases used controlled browser APIs; an additional permission-granted Chromium copy/paste returned `ÉTÉ 42!` from `Été 42!`.
+- Synthetic markup created no rendered elements. Its marker was absent from request URLs, location, history state, cookies and local/session storage. No IndexedDB databases, Cache Storage entries, console messages or page errors were observed. Conversion made no requests. Back and reload returned empty fields. A direct cold load requested the shell, local mark and TXT1 assets, not the shared preview.
+- Chromium with reduced motion: 96 layout checks across 320, 360, 390, 430, 768, 1366, 1920 and 2560 CSS px, both system themes, 100%/200% root text and initial/error/success states. No detected horizontal overflow or checked targets below 24 × 24 CSS px. Temporary axe-core 4.14.1 found no violations in 12 scans at 320 and 1366 px with default text (WCAG A/AA tags through 2.2). Root text enlargement is not browser zoom. Manual visual, zoom and screen-reader checks, physical Android/iOS, real Safari and native clipboard behavior outside Chromium remain unverified. This is not WCAG certification, offline readiness or release approval.
+
+### Production measurements
+
+Same per-file Node gzip and five-pair Chromium loopback approach as Phase 4. Readiness is the first visible, enabled input observed from navigation start; filtering or conversion was then checked. Local observations only.
+
+| Measurement | Phase 4 | TXT1 | Change |
+| --- | ---: | ---: | ---: |
+| Distribution including notices (bytes) | 122,745 | 127,992 | +5,247 |
+| Initial JS + CSS gzip (bytes) | 43,061 | 43,382 | +321 |
+| All JS + CSS gzip (bytes) | 43,438 | 45,869 | +2,431 |
+| Shared preview gzip (bytes) | 377 | 377 | 0 |
+| Median cold search (ms) | 45.4 | 47.1 | +1.7 |
+| Median reload search (ms) | 18.3 | 19.8 | +1.5 |
+
+TXT1 adds 1,774 bytes JS and 336 bytes CSS gzip on demand, accounting for 2,110 of the 2,431 added compressed bytes. Cold search trials: 72.0, 46.9, 43.7, 47.1, 48.5 ms; reload: 21.6, 19.5, 18.5, 20.5, 19.8 ms. Cold direct source readiness: 49.3, 51.1, 44.9, 52.4, 46.9 ms (median 49.3). Five samples do not establish a sustained slowdown.
+
+Three 100,000-character conversions took 7.4, 7.2 and 6.6 ms from click through the result update, excluding paint. Downloads matched, reset left empty fields and zero tracked object URLs, and no long tasks were observed. Chromium JS heap after forced collection was 2,445 KiB before and 2,514, 2,542, 2,555 KiB after each cycle. This short probe does not establish leak freedom or a safe maximum input size. No worker or processing dependency was added.
+
+## Phase 6A TXT2
+
+Open Text → Text formatter, search `trim` or `clean whitespace`, or visit `/tools/text-formatter`. The [lazy view](../../src/TextFormatter.vue) runs the [formatter](../../src/textFormatter.ts) only on Format. An empty source prompts for input. Spaces or tabs alone produce an explicit empty-result status with export disabled. Preserved blank lines still count as LF characters. Browser textareas already normalize line endings, so the [unit fixtures](../../tests/textFormatter.test.ts) also supply raw CR and CRLF directly.
+
+TXT1 and TXT2 share [controls](../../src/TextTool.vue) and [per-visit state and export actions](../../src/textTool.ts), not input or results. Editing invalidates output. Reset, page hide and unmount clear content. TXT2 downloads `flavio-formatted.txt` as UTF-8.
+
+### Verification · 2026-12-30
+
+Fedora 45 x64, working tree based on `b0c3251`, isolated Node 26.15.1 and npm 12.2.3, no dependency changes. The first Chromium run passed 16/18: two network assertions expected `TextTool` rather than the emitted `textTool` chunk. Corrected the filename match while retaining the exact script count and selected-view checks.
+
+- Final `npm run verify`: zero-warning lint, 22/22 unit tests (10 TXT2), strict Vue typecheck, Vite 8.4.6 build and 18/18 Chromium 161.0.8219.4 tests. The same production suite, including [three TXT2 journeys](../../tests/textFormatter.spec.ts), passed 18/18 in Firefox 162.0.1 and 18/18 in WebKit WPE 27.2 using the temporary executable-path configuration and libraries described above. No final failures or skips.
+- A cold Chromium TXT2 load requested only the page, local mark, entry JS/CSS, shared text JS/CSS and formatter JS. No TXT1 or preview payload. Formatting and reset added no requests. Synthetic markup stayed literal; its marker was absent from checked URLs, history state, cookies, local/session storage, database and cache names, and logs. Back and reload restored empty fields. The suite checked exact download bytes and manual selection without a clipboard. A separate Chromium clipboard stub confirmed explicit writes, denial feedback and zero reads.
+- Chromium, reduced motion: 128 checks across 320, 360, 390, 430, 768, 1366, 1920 and 2560 CSS px, light/dark, 100%/200% root text and initial/error/empty/formatted states. No detected horizontal page overflow, checked label/button/paragraph clipping or main controls below 24 × 24 CSS px. Temporary axe-core 4.14.1 reported no violations in 16 scans at 320 and 1366 px, default text, WCAG A/AA tags through 2.2. Keyboard tests checked main focus, Format focus visibility, validation association and reset focus. Manual visual, browser zoom, screen reader, physical Android/iOS, real Safari and native clipboard review remain pending. No WCAG or release claim.
+- Production distribution including notices: **130,468 bytes**. Node gzip per file: **43,754 bytes** initial JS + CSS (+372 vs TXT1), **1,786** shared text JS + CSS and **610** formatter JS on demand; **47,472** across all JS + CSS. No new timing or memory claims.
+
+## Phase 6B DEV1
+
+The [JSON view](../../src/JsonFormatter.vue) at `/tools/json-formatter` starts one disposable [worker](../../src/json.worker.ts) per explicit run. The [iterative scanner](../../src/jsonFormatter.ts) validates a single complete value, assembles original token slices and checks them against the source, ignoring only structural whitespace. It never converts numbers or merges duplicate keys. Pretty uses two spaces per level and LF; Compact removes structural whitespace. Errors give one-based lines and UTF-16 columns (`{"x":}`: 1, 6). Cancel, edits, mode changes, reset and exit terminate active work and ignore late replies. Errors preserve the source.
+
+Source and result each have a 4,194,304 UTF-16 unit ceiling to bound worker transfers and indentation growth. The selectable preview shows up to 32,768 units without splitting surrogate pairs. Copy and UTF-8 `.json` download use the complete result; on clipboard denial use manual selection for short results or download for partial previews. A Blob round-trip check exposed silent replacement of raw unpaired surrogates. The scanner now flags these at their location before export; valid pairs and literal JSON escapes such as `\ud800` retain their spelling. These are export and resource constraints, not schema checks.
+
+### DEV1 verification · 2026-12-30
+
+Fedora Linux x64, isolated Node 26.15.1 and npm 12.2.3, production loopback preview. No dependency or checked-in browser configuration changes.
+
+- Corrected initial lint failures for browser globals and a strict TypeScript error in the worker startup failure double. Final `npm run verify`: zero-warning lint, Vitest 5.1.2 **67/67** (including [45 JSON cases](../../tests/jsonFormatter.test.ts)), strict Vue typecheck, Vite 8.4.6 build (51 modules), Chromium 161.0.8219.4 **24/24**. The same suite including [six JSON journeys](../../tests/jsonFormatter.spec.ts) passed **24/24** in Firefox 162.0.1 and **24/24** in WebKit WPE 27.2 using the temporary executable paths and compatibility libraries above. No final failures or skips. Compact handled 20,000 nested arrays; excessive Pretty expansion stopped without a partial result.
+- Direct Chromium load requested only the route, local icon, entry, shared controls and JSON view. Subsequent requests were same-origin worker GETs without bodies, only on explicit runs. No synthetic marker appeared in inspected requests, URLs, history state, cookies, local/session storage, database/cache names or logs. Reload and history navigation restored empty fields. Observed nine worker starts and terminations, no remaining object URLs and no clipboard reads. A denied write received the full result and the reopened download matched independently constructed output.
+- Chromium: 128 layout checks using the TXT2 widths, themes and text scales above with initial, invalid, valid and partial-preview states. No detected page overflow, inspected clipping or undersized checked targets. Axe-core 4.14.1 found no violations in 16 scans at 320 and 1366 px with default text. Browser journeys checked keyboard use, validation focus, associated errors and status text. Manual visual, zoom, screen reader, native clipboard, physical mobile and Safari checks remain open. No WCAG, offline or public-release claim.
+- Distribution including notices: **137,002 bytes**. Node gzip per file: **43,996** entry JS + CSS, **2,079** shared controls, **1,294** JSON view, **1,324** worker and **50,618** across all JS + CSS. These are local sizes, not network transfers.
+- Chromium click-to-idle (roughly 4 ms polling, excluding paste): 30,000 copies of `{"n":9007199254740993,"s":"a  b"},` followed by `null` inside an array, 1,020,006 ASCII bytes → 1,560,010 Pretty units. First run **147 ms**, five repeats **140–145 ms** (median **140 ms**). Cancellation left no result at the 22 ms check; retry took 135 ms. Compact on 500,001 zeros in an array (1,000,003 units) took 141 ms. No main-thread long tasks observed starting in these nine windows. Main-page JS heap after forced GC rose from 2,762,884 to 3,322,880 bytes across trials and resets. This does not establish stable retention or a leak; worker and process peaks were not measured.
