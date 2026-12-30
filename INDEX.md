@@ -28,8 +28,8 @@ For a change, follow the requirement or tool ID to its acceptance check. Update 
 
 ## Phase 4 · Discovery
 
-[Discovery evidence](docs/development/DEVELOPMENT.md#phase-4-discovery) · Local search, categories, recovery and lazy information routes were verified with six Upcoming entries before TXT1.
+[Discovery evidence](docs/development/DEVELOPMENT.md#phase-4-discovery) · Local search, categories, recovery and lazy information routes were verified with six Upcoming entries before TXT1. The [expanded sidebar](docs/product/TOOL-CATALOG.md#sidebar-categories) now has two populated and five empty categories. See [verification](docs/development/DEVELOPMENT.md#sidebar-category-expansion).
 
 ## Internal MVP tools · TXT1, TXT2 and DEV1
 
-Available: [Case converter](docs/development/DEVELOPMENT.md#phase-5-txt1) · [Text formatter](docs/development/DEVELOPMENT.md#phase-6a-txt2) · [JSON Formatter and Validator](docs/development/DEVELOPMENT.md#phase-6b-dev1). DEV2–DEV4 remain Upcoming. See [acceptance checks](docs/product/ACCEPTANCE-CRITERIA.md) and the [roadmap](docs/architecture/IMPLEMENTATION-ROADMAP.md) for pending manual review and release gates. No deployment or release is authorized.
+Available: [Case converter](docs/development/DEVELOPMENT.md#phase-5-txt1) · [Text formatter](docs/development/DEVELOPMENT.md#phase-6a-txt2) · [JSON Formatter and Validator](docs/development/DEVELOPMENT.md#phase-6b-dev1). Beyond the MVP, [DEV2 · Base64 text](docs/development/DEVELOPMENT.md#phase-6c-dev2), [DEV3 · URL component](docs/development/DEVELOPMENT.md#phase-6d-dev3) and [DEV4 · UUID generator](docs/development/DEVELOPMENT.md#phase-6e-dev4) are available for review. See [acceptance checks](docs/product/ACCEPTANCE-CRITERIA.md) and the [roadmap](docs/architecture/IMPLEMENTATION-ROADMAP.md) for pending manual review and release gates. No deployment or release is authorized.
