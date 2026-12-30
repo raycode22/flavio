@@ -10,9 +10,9 @@ If no tools match, clear the query and browse again. To change case as a separat
 
 ## 2. Correct JSON without losing information · MVP
 
-**Covers DEV1, UX4, PRIV1, PRIV2, PERF2, JOB1.** Open the formatter by direct link. Paste a value containing a large integer and a missing delimiter. Validation identifies the problem without replacing the source or offering a stale download. Edit the input, rerun, inspect the number and switch to compact mode. Export the current valid value only.
+**Covers DEV1, UX4, PRIV1, PRIV2, PERF2, JOB1.** Open `/tools/json-formatter`. Paste a value containing a large integer and a missing delimiter. Choose **Format and validate**. Use the reported line and column to correct the preserved source, then rerun and inspect the number in Pretty mode. Switching to **Compact** or editing the source clears the old result. Run again before copying or downloading the full valid `.json` result, even when the preview is partial.
 
-If a large run is abandoned, pending results cannot replace a newer edit. An unsupported workload leaves an explanation and a route back to the editable input. Nothing is sent to a remote validator.
+**Cancel** stops a large run without losing the source. Pending results cannot replace a newer edit. An unsupported workload leaves an explanation and a route back to the editable input. Nothing is sent to a remote validator.
 
 ## 3. Encode a value or generate an identifier · public
 
