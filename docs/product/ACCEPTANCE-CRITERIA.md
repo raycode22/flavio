@@ -6,6 +6,8 @@ These are future verification cases, **not test results**. IDs match the [PRD](P
 
 For UI1–2 use the [design review checklist](UI-UX-DESIGN.md#review-before-extending). In the preview, combine a category with an unmatched query, clear both in one action and verify focus returns to search. Resize with a category selected; selection must remain perceivable without color. With reduced motion the card arrow must remain stationary. Preview checks do not substitute for working-tool journeys.
 
+**Phase 4 · UX1 preview:** Exercise the search, category and recovery cases below against upcoming metadata. Category changes retain the query. Leaving the catalog discards both filters; Back returns to an unfiltered catalog and Forward restores the selected destination. Verify each preview identifies itself as Upcoming and has no processing controls. Search must not issue requests; the first preview loads only its shared view. [Recorded results](../development/DEVELOPMENT.md#phase-4-discovery) cover these checks, not the MVP working-tool or manual gates.
+
 ## MVP · shared requirements
 
 | ID | Method | Pass condition |
