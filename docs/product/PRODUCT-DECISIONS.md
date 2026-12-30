@@ -1,10 +1,10 @@
 # Product decisions and review items
 
-**Status:** Phase 1 scope for review. Approval to write specifications is not approval to select dependencies, implement, rename or release. See the [PRD](PRODUCT-REQUIREMENTS.md) for normative requirements and the [index](../../INDEX.md) for document ownership.
+**Status:** Phase 1 scope accepted. The owner confirmed **Flavio** as the official name; Civit in historical evidence refers to the earlier working name. See the [PRD](PRODUCT-REQUIREMENTS.md) for normative requirements and the [index](../../INDEX.md) for document ownership.
 
 ## Evidence and established constraints
 
-- Phase 0 and the Phase 1 inspection of `main` at `6ebe8c7` found only the tracked [Flavio overview](../../README.md). It expresses an online, offline and cross-platform toolbox goal. No existing tool behavior, build, technical baseline, license file or migration contract was found. Preserve the existing name in that overview pending review.
+- Phase 0 and the Phase 1 inspection of `main` at `6ebe8c7` found only the tracked [Flavio overview](../../README.md). It expresses an online, offline and cross-platform toolbox goal. No existing tool behavior, build, technical baseline, license file or migration contract was found.
 - The Civit master brief establishes free, browser-first, local processing, no account or application backend, no tracking, locally distributed assets, offline use after preparation and optional desktop support. Hosting metadata and browser-managed storage are not under full application control.
 - The Phase 1 request names this product documentation set more specifically than the earlier proposed `docs/PRD.md` layout. Keep a single PRD here. The Phase 0 stack, milestones and numerical targets were recommendations, not approvals or measurements.
 
@@ -24,7 +24,7 @@
 | Decision owner or checkpoint | Unresolved item | Working position until resolved |
 | --- | --- | --- |
 | Owner · before scope sign-off | Accept the three-tool MVP, six-tool public gate, offline timing and fidelity requirements | Planning proposal only. Adding a file tool also activates file safety and resource checks. |
-| Owner · before branding or distribution | Product name availability, repository identity, license and rights to distributed assets | Civit is the working product name. No rename, license grant or trademark clearance assumed. |
+| Owner · before branding or distribution | Product name availability, repository identity, license and rights to distributed assets | Flavio is the official name. No license grant or trademark clearance assumed. |
 | Owner with Phase 2 evidence | Supported browsers, minimum versions, mobile reference devices, accessibility test combinations and approved resource budgets | Plan to evaluate Chromium, Firefox and Safari on desktop plus Android and iOS. No version or device is certified. |
 | Owner · before release | Static host, update policy and public wording about host requests and storage | No provider selected. Document actual behavior before making privacy or offline claims. |
 | Before candidate promotion | Exact media formats, document fidelity, output quality, native permissions and external-service justification | No launch commitment. Unsupported operations must not be outsourced silently. |
