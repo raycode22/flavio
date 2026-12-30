@@ -23,7 +23,7 @@ defineProps<{ tool?: Tool }>()
       <p>Both actions below currently remove only the theme. They do not erase browser history, HTTP cache, downloads, clipboard or host logs. Offline access is not available.</p>
       <div class="flex flex-wrap gap-3">
         <button @click="clearData(false)">Reset preferences</button>
-        <button @click="clearData(true)">Clear all Civit data</button>
+        <button @click="clearData(true)">Clear all Flavio data</button>
       </div>
     </template>
     <template v-else>
