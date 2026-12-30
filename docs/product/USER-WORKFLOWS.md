@@ -26,7 +26,7 @@ For an identifier, open UUID generator, choose Generate and copy only if needed.
 
 - If storage is denied, full or evicted, identify unavailable resources and offer retry when storage and connectivity permit. Keep usable tools available. A never-visited offline browser may show its own network error.
 - If an update arrives while editing, defer it, finish exporting, then apply it. Failed updates must leave the prior complete version usable where still cached.
-- In local data controls, inspect retained data. Cancel clearing to retain it, or confirm clearing all. Report what was removed, including loss of offline readiness, and how to prepare again. Saved downloads are outside Civit's control.
+- In local data controls, inspect retained data. Cancel clearing to retain it, or confirm clearing all. Report what was removed, including loss of offline readiness, and how to prepare again. Saved downloads are outside Flavio's control.
 
 ## 5. Process files independently · post-launch
 
