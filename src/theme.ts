@@ -41,8 +41,8 @@ export function changeTheme(value: Theme) {
 }
 
 export function clearData(all: boolean) {
-  const action = all ? 'Clear all Civit data' : 'Reset preferences'
-  if (!window.confirm(`${action}? This removes the saved theme and restores System. No other data is stored by Civit.`)) return
+  const action = all ? 'Clear all Flavio data' : 'Reset preferences'
+  if (!window.confirm(`${action}? This removes the saved theme and restores System. No other data is stored by Flavio.`)) return
   apply('system')
   try {
     localStorage.removeItem(key)
