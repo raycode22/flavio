@@ -4,21 +4,29 @@ Read with the [tool catalog](TOOL-CATALOG.md) and [verification cases](ACCEPTANC
 
 ## 1. Find and clean a note on a phone · MVP
 
-**Covers UX1, UX2, UX3, TXT1, TXT2, UI1, UI2.** Start at the catalog without signing in. Search for “trim” or open Text. Open the formatter, paste the note, run it and compare the separate result with the original. Copy or download the result. If copying is denied, select the text manually. Reset to remove both panes and restore defaults.
+**Covers UX1, UX2, UX3, TXT1, TXT2, UI1, UI2.** Start at the catalog without signing in. Search for “trim” or open **Text Tools**. Open the formatter, paste the note, run it and compare the separate result with the original. Copy or download the result. If copying is denied, select the text manually. Reset to remove both panes and restore defaults.
 
-If no tools match, clear the query and browse again. To change case as a separate task, copy the result deliberately before leaving and paste it into the case converter. Browser Back returns to navigation, not a stored note. A direct tool link contains no note or query content.
+“No tools available yet” means the category is empty, not that the search failed. Switch categories to keep the query, or choose **Clear search and filters** to return to All tools and focus search. To change case as a separate task, copy the result deliberately before leaving and paste it into the case converter. Browser Back returns to navigation, not a stored note. A direct tool link contains no note or query content.
 
 ## 2. Correct JSON without losing information · MVP
 
-**Covers DEV1, UX4, PRIV1, PRIV2, PERF2, JOB1.** Open `/tools/json-formatter`. Paste a value containing a large integer and a missing delimiter. Choose **Format and validate**. Use the reported line and column to correct the preserved source, then rerun and inspect the number in Pretty mode. Switching to **Compact** or editing the source clears the old result. Run again before copying or downloading the full valid `.json` result, even when the preview is partial.
+**Covers DEV1, UX4, PRIV1, PRIV2, PERF2, JOB1.** Choose **Coding Tools** → **JSON Formatter and Validator** or open `/tools/json-formatter`. Paste a value containing a large integer and a missing delimiter. Choose **Format and validate**. Use the reported line and column to correct the preserved source, then rerun and inspect the number in Pretty mode. Switching to **Compact** or editing the source clears the old result. Run again before copying or downloading the full valid `.json` result, even when the preview is partial.
 
 **Cancel** stops a large run without losing the source. Pending results cannot replace a newer edit. An unsupported workload leaves an explanation and a route back to the editable input. Nothing is sent to a remote validator.
 
 ## 3. Encode a value or generate an identifier · public
 
-**Covers DEV2, DEV3, DEV4, WEB1, PRIV2.** Choose Base64 for UTF-8 text or URL component for one parameter. Select the direction, enter text, run and inspect the literal result. To check a round trip, explicitly copy the result into the reverse operation. Bad padding or escapes leave the source available for correction. A decoded link remains text.
+**Covers DEV2, DEV3, DEV4, WEB1, PRIV2.** Open **Base64 text** under **Coding Tools** or search for “encode” or “decode”. Enter text and choose **Encode** → **Convert**. Spaces and line breaks count. For the reverse operation, copy the result before switching to **Decode**, paste it into Source text and choose **Convert**. Use standard Base64 with required padding and no whitespace. Decoded links and markup remain literal text.
 
-For an identifier, open UUID generator, choose Generate and copy only if needed. If secure generation is unavailable, the tool explains why and offers no substitute. Other tools remain available.
+On error, correct the focused source and retry. Invalid UTF-8 requires Base64 from UTF-8 text. Editing or switching direction clears the old result. Select the result, use **Copy**, or download the full UTF-8 result as `flavio-base64.txt`. If copying fails, select the text manually or download it if only a preview is shown. **Reset** clears both fields and restores Encode.
+
+For one parameter value, open **Coding Tools** → **URL component** at `/tools/url-component` or search for “percent encode” or “decode”. Enter `a+b /é` and choose **Encode** → **Convert** to get `a%2Bb%20%2F%C3%A9`. Copy before changing direction: edits and direction changes clear the result. Choose **Decode**, paste the encoded component and convert again. A literal `+` stays a plus. Decoded addresses remain text and never open.
+
+Correct malformed escapes or invalid UTF-8 in the focused source and retry. Use **Copy** or download the full result as `flavio-url-component.txt`. If copying fails, select the result manually or download it when the preview is partial. **Reset** clears the fields and errors and restores Encode.
+
+For an identifier, open **Coding Tools** → **UUID generator** at `/tools/uuid` or search for “GUID” or “random ID”. The result starts empty. Choose **Generate** to replace it with one lowercase version 4 UUID. Nothing is copied automatically. Use **Copy**, select the result manually if clipboard access fails, or download the exact identifier as `flavio-uuid.txt` (UTF-8, no trailing newline).
+
+If secure generation is unavailable, fails or returns an invalid identifier, no previous result remains available. Follow the error at **Generate** and retry in a supported browser over HTTPS. Other tools remain available. **Reset** clears the result and messages and returns focus to **Generate**.
 
 ## 4. Prepare for travel, recover and clear data · public
 
