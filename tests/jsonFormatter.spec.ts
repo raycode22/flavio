@@ -24,7 +24,7 @@ test('developer aliases load only JSON controls; explicit local validation keeps
     return url.origin === baseURL ? route.continue() : route.abort()
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Developer' }).click()
+  await page.getByRole('button', { name: 'Coding Tools' }).click()
   const card = page.getByRole('link', { name: /Available.*JSON Formatter and Validator/ })
   for (const alias of ['  Pretty Print  ', 'minify']) {
     await page.getByRole('searchbox').fill(alias)
