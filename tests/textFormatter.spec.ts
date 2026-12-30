@@ -9,7 +9,7 @@ test('aliases open only TXT2 and its shared controls; keyboard formatting export
     if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname)
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Text', exact: true }).click()
+  await page.getByRole('button', { name: 'Text Tools', exact: true }).click()
   const card = page.getByRole('link', { name: /Available.*Text formatter/ })
   for (const term of ['  TrIm  ', 'clean whitespace']) {
     await page.getByRole('searchbox').fill(term)
