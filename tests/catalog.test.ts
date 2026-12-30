@@ -1,5 +1,6 @@
-import { expect, test } from 'vitest'
-import { filterTools, tools } from '../src/catalog'
+import { expect, test, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { discoverable, filterTools, toolRoute, tools, type Tool } from '../src/catalog'
 
 test('aliases are case insensitive, trimmed and scoped to the selected category', () => {
   expect(filterTools('  TrIm  ', 'All').map(tool => tool.id)).toEqual(['TXT2'])
@@ -11,4 +12,31 @@ test('aliases are case insensitive, trimmed and scoped to the selected category'
 test('each preview has its own stable identity and unambiguous path', () => {
   expect(new Set(tools.map(tool => tool.id)).size).toBe(tools.length)
   expect(new Set(tools.map(tool => tool.route.toLowerCase())).size).toBe(tools.length)
+})
+
+test('names, categories and shared aliases match in catalog order', () => {
+  const ids = (query: string) => filterTools(query, 'All').map(tool => tool.id)
+  expect(ids('  CASE Converter ')).toEqual(['TXT1'])
+  expect(ids('developer')).toEqual(['DEV1', 'DEV2', 'DEV3', 'DEV4'])
+  expect(ids('decode')).toEqual(['DEV2', 'DEV3'])
+})
+
+test('working entries exclude previews and resolve only the selected view', async () => {
+  const first = vi.fn(async () => ({ default: { name: 'First' } }))
+  const second = vi.fn(async () => ({ default: { name: 'Second' } }))
+  const fixture = { category: 'Text', mark: 'T', aliases: [], description: 'Test only', availability: 'Available' } as const
+  const entries: Tool[] = [
+    ...tools,
+    { ...fixture, id: 'A', name: 'First', route: '/tools/first', view: first },
+    { ...fixture, id: 'B', name: 'Second', route: '/tools/second', view: second },
+  ]
+  const routes = discoverable(entries).map(toolRoute)
+  expect(routes.map(route => route.name)).toEqual(['A', 'B'])
+  const router = createRouter({ history: createMemoryHistory(), routes })
+  expect(first).not.toHaveBeenCalled()
+  await router.push('/tools/first')
+  expect(first).toHaveBeenCalledOnce()
+  expect(second).not.toHaveBeenCalled()
+  await router.push('/tools/second')
+  expect(second).toHaveBeenCalledOnce()
 })
