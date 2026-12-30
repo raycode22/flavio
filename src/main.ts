@@ -18,7 +18,7 @@ const router = createRouter({
 
 router.afterEach((to, from, failure) => {
   if (failure) return
-  document.title = `${to.meta.title} · Civit`
+  document.title = `${to.meta.title} · Flavio`
   if (from.matched.length) {
     void nextTick(() => document.querySelector('main')?.focus())
     window.scrollTo(0, 0)
@@ -28,7 +28,7 @@ router.afterEach((to, from, failure) => {
 function showError() {
   const message = document.createElement('p')
   message.setAttribute('role', 'alert')
-  message.textContent = 'Civit could not display this page. '
+  message.textContent = 'Flavio could not display this page. '
   const home = document.createElement('a')
   home.href = '/'
   home.textContent = 'Reload the catalog'
