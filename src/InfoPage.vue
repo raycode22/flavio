@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { preview } from './catalog'
 import { clearData, theme } from './theme'
 </script>
 
@@ -8,7 +7,7 @@ import { clearData, theme } from './theme'
     <RouterLink to="/">← Back to catalog</RouterLink>
     <template v-if="$route.name === 'privacy'">
       <h1>Privacy &amp; data</h1>
-      <p>Catalog searches stay in this page’s memory and reset when you leave the catalog. No accounts, uploads, ads or analytics.<span v-if="preview"> Tools are not yet available.</span></p>
+      <p>Catalog searches stay in this page’s memory and reset when you leave the catalog. No accounts, uploads, ads or analytics. Text processing runs in this browser. Flavio discards your text when you reset or leave the tool.</p>
       <p>The host receives page and asset requests, including your IP address, path and browser metadata. Your browser and operating system may keep their own records.</p>
       <h2>Local preferences</h2>
       <p>Current theme: {{ theme }}. Choosing Light or Dark saves only that choice in this browser’s local storage when available. System removes it and follows your device.</p>
