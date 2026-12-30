@@ -22,10 +22,10 @@ test('keyboard discovery, recovery and a local-only production shell', async ({ 
   await page.keyboard.press('Tab')
   await expect(search).toBeFocused()
   await expect(page.locator('.brand img')).toHaveJSProperty('naturalWidth', 40)
-  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/civit.svg')
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/flavio.svg')
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('system-ui')
   const initial = [...requests]
-  const marker = 'civit-private-9042'
+  const marker = 'flavio-private-9042'
   await search.fill(`<img src="/${marker}">`)
   await expect(page.getByText('No matching tools')).toBeVisible()
   expect(requests).toEqual(initial)
@@ -69,7 +69,11 @@ test('narrow navigation, category filter and reflow', async ({ page }) => {
   await menu.press('Enter')
   await page.keyboard.press('Escape')
   await expect(menu).toBeFocused()
-  await page.getByRole('button', { name: 'Text', exact: true }).click()
+  await menu.click()
+  const text = page.getByRole('button', { name: 'Text', exact: true })
+  await text.press('Space')
+  await expect(text).toBeFocused()
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByRole('listitem')).toHaveCount(2)
   await menu.click()
   await page.getByRole('navigation', { name: 'Main' }).getByText('Privacy & data').click()
@@ -98,9 +102,32 @@ test('theme follows the system, persists an override and clears only owned data'
   await page.getByText('Reset preferences').click()
   await expect(theme).toHaveValue('light')
   page.once('dialog', dialog => dialog.accept())
-  await page.getByText('Clear all Civit data').click()
+  await page.getByText('Clear all Flavio data').click()
   await expect(theme).toHaveValue('system')
   expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({ other: 'untouched' })
+})
+
+test('Flavio restores a legacy dark preference and clears only its own key', async ({ page, context, baseURL }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', entry => { if (entry.type() === 'error') errors.push(entry.text()) })
+  await page.emulateMedia({ colorScheme: 'light' })
+  await context.setStorageState({
+    cookies: [],
+    origins: [{ origin: new URL(baseURL!).origin, localStorage: [{ name: 'civit:theme', value: 'dark' }] }],
+  })
+  await page.goto('/privacy')
+  const theme = page.getByRole('combobox', { name: 'Theme' })
+  await expect(theme).toHaveValue('dark')
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+
+  await page.evaluate(() => localStorage.setItem('other', 'untouched'))
+  page.once('dialog', dialog => dialog.accept())
+  await page.getByRole('button', { name: 'Clear all Flavio data' }).click()
+  await expect(theme).toHaveValue('system')
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
+  expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({ other: 'untouched' })
+  expect(errors).toEqual([])
 })
 
 test('denied storage leaves controls usable and never reports successful deletion', async ({ page }) => {
@@ -115,7 +142,7 @@ test('denied storage leaves controls usable and never reports successful deletio
   await page.getByRole('combobox').selectOption('dark')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   page.once('dialog', dialog => dialog.accept())
-  await page.getByText('Clear all Civit data').click()
+  await page.getByText('Clear all Flavio data').click()
   await expect(page.getByRole('status')).toContainText('Could not clear')
   await page.getByText('← Back to catalog').click()
   await page.getByRole('searchbox').fill('guid')
@@ -132,4 +159,57 @@ test('a silent deletion failure keeps the original preference and reports uncert
   await expect(page.getByRole('status')).toContainText('Could not verify removal')
   await page.reload()
   await expect(page.getByRole('combobox')).toHaveValue('dark')
+})
+
+test('category sidebar combines with search and opens a category from another page', async ({ page }) => {
+  await page.goto('/')
+  const sidebar = page.getByRole('complementary', { name: 'Browse tools' })
+  const developer = sidebar.getByRole('button', { name: 'Developer' })
+  const search = page.getByRole('searchbox')
+  await expect(sidebar.getByRole('button')).toHaveCount(3)
+  await expect(sidebar.getByRole('link')).toHaveCount(0)
+  await search.fill('trim')
+  await developer.press('Space')
+  await expect(developer).toHaveAttribute('aria-pressed', 'true')
+  await expect(search).toHaveValue('trim')
+  await expect(page.getByRole('heading', { name: 'No matching tools' })).toBeVisible()
+  await page.getByRole('button', { name: 'Clear search and filters' }).click()
+  await expect(sidebar.getByRole('button', { name: 'All tools' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(search).toBeFocused()
+  await page.getByRole('link', { name: /Case converter/ }).click()
+  await developer.click()
+  await expect(page.getByRole('main')).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Developer' })).toBeVisible()
+  await expect(page.getByRole('listitem')).toHaveCount(4)
+  await page.setViewportSize({ width: 320, height: 680 })
+  await expect(developer).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('listitem')).toHaveCount(4)
+})
+
+test('long names reflow with enlarged text and reduced motion removes card movement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const card = page.getByRole('link', { name: /Case converter/ })
+  await card.hover()
+  await expect(card).toHaveCSS('transition-duration', '0s')
+  await expect(card.locator('.category span').last()).toHaveCSS('transform', 'none')
+  const title = page.getByRole('heading', { level: 3 }).first()
+  await title.evaluate(el => { el.textContent = 'Long tool name ' + 'unbroken'.repeat(12) })
+  for (const width of [1280, 640, 320]) {
+    await page.setViewportSize({ width, height: 720 })
+    for (const size of ['100%', '200%']) {
+      await page.evaluate(value => { document.documentElement.style.fontSize = value }, size)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px, ${size}`).toBe(true)
+      // Firefox includes font overhang in scrollHeight even when the last line is fully visible.
+      const fits = await title.evaluate(el => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const text = range.getBoundingClientRect()
+        const description = el.nextElementSibling!.getBoundingClientRect()
+        return el.scrollWidth <= el.clientWidth && text.bottom <= description.top &&
+          (getComputedStyle(el).overflowY === 'visible' || el.scrollHeight <= el.clientHeight)
+      })
+      expect(fits, `${width}px, ${size}`).toBe(true)
+    }
+  }
 })
