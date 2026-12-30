@@ -1,4 +1,4 @@
-# Flavio · Foundation preview
+# Flavio · Discovery preview
 
 Flavio is a local-first browser utility suite in development. Browse six upcoming tools, search or filter by category and choose a theme. **No tools or offline functionality are available yet.** No backend, accounts or external asset services are required.
 
