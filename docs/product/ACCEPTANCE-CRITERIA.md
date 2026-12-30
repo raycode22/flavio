@@ -1,12 +1,18 @@
 # Acceptance criteria
 
-These are future verification cases, **not test results**. IDs match the [PRD](PRODUCT-REQUIREMENTS.md) and [catalog](TOOL-CATALOG.md); use [workflows](USER-WORKFLOWS.md) for end-to-end runs. Each row is required at its gate or when its capability ships. A failed Must Have blocks that gate. Do not count a skipped or unsupported case as a pass.
+The tables define required checks. Phase notes link to evidence for the builds tested. IDs match the [PRD](PRODUCT-REQUIREMENTS.md) and [catalog](TOOL-CATALOG.md); use [workflows](USER-WORKFLOWS.md) for end-to-end runs. Each row is required at its gate or when its capability ships. A failed Must Have blocks that gate. Do not count a skipped or unsupported case as a pass.
 
 **Methods:** F = functional fixture; B = browser compatibility; P = performance/resource measurement; S = security, privacy or data-integrity check; M = manual verification, including assistive technology. Record build, OS, browser/version, device, input fixture, steps, expected and actual outcome, and evidence. Use synthetic inputs only. Record unsupported cases and their visible fallback. Phase 2 must define supported versions, representative devices and workload budgets before release evaluation.
 
 For UI1–2 use the [design review checklist](UI-UX-DESIGN.md#review-before-extending). In the preview, combine a category with an unmatched query, clear both in one action and verify focus returns to search. Resize with a category selected; selection must remain perceivable without color. With reduced motion the card arrow must remain stationary. Preview checks do not substitute for working-tool journeys.
 
 **Phase 4 · UX1 preview:** Exercise the search, category and recovery cases below against upcoming metadata. Category changes retain the query. Leaving the catalog discards both filters; Back returns to an unfiltered catalog and Forward restores the selected destination. Verify each preview identifies itself as Upcoming and has no processing controls. Search must not issue requests; the first preview loads only its shared view. [Recorded results](../development/DEVELOPMENT.md#phase-4-discovery) cover these checks, not the MVP working-tool or manual gates.
+
+**Phase 5 · TXT1:** The functional fixtures passed: `Été 42!` → `ÉTÉ 42!` → `été 42!`, including separate checks for surrounding whitespace and line breaks. [Unit cases](../../tests/caseConverter.test.ts) and [browser journeys](../../tests/caseConverter.spec.ts) cover rejection and retry, stale-result removal, literal output, clipboard fallback, UTF-8 download, reset and navigation. See [results and limitations](../development/DEVELOPMENT.md#phase-5-txt1) for browser versions, privacy probes, accessibility and performance. Manual and physical-device checks remain open.
+
+**Phase 6A · TXT2:** The [formatter fixtures](../../tests/textFormatter.test.ts) passed the TXT2 example below, including exact line preservation across LF, CRLF and CR. [Browser journeys](../../tests/textFormatter.spec.ts) distinguish missing input from an empty formatted result and check recovery, export, privacy and navigation. See [verification and manual gaps](../development/DEVELOPMENT.md#phase-6a-txt2).
+
+**Phase 6B · DEV1:** The [JSON fixtures](../../tests/jsonFormatter.test.ts) passed both modes of the DEV1 example below. [Browser journeys](../../tests/jsonFormatter.spec.ts) verified error recovery, stale-result protection, cancellation and exact UTF-8 downloads. All three internal MVP tools are implemented; [manual checks and owner review](../development/DEVELOPMENT.md#phase-6b-dev1) remain open.
 
 ## MVP · shared requirements
 
