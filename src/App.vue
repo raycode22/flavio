@@ -79,7 +79,7 @@ function browse(name: Category) {
   </div>
   <footer>
     <div class="wrap flex flex-wrap justify-between items-center gap-4">
-      <span>Flavio · Discovery preview</span>
+      <span>Flavio · Development preview</span>
       <nav aria-label="Footer" class="flex flex-wrap gap-5">
         <RouterLink to="/">Catalog</RouterLink><RouterLink to="/privacy">Privacy &amp; data</RouterLink>
       </nav>
