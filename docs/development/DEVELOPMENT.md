@@ -1,6 +1,6 @@
-# Flavio development · Phase 3
+# Flavio development · Discovery
 
-This is a static preview, not the MVP. The [roadmap](../architecture/IMPLEMENTATION-ROADMAP.md) reserves complete discovery and lazy tool entry points for Phase 4. The foundation brief allows browsing upcoming metadata only. Follow the [UI/UX design specification](../product/UI-UX-DESIGN.md) for the category sidebar, responsive catalog, themes and [local mark](../../public/flavio.svg). The private package is `flavio`. Retain `civit:theme` solely for preference compatibility. App license, hosting and release remain separate decisions.
+This is a static preview, not the MVP. [Phase 4](../architecture/IMPLEMENTATION-ROADMAP.md) supports discovery of upcoming metadata, not processing. Follow the [UI/UX design specification](../product/UI-UX-DESIGN.md) for the category sidebar, responsive catalog, themes and [local mark](../../public/flavio.svg). The private package is `flavio`. Retain `civit:theme` solely for preference compatibility. App license, hosting and release remain separate decisions.
 
 ## Reproduce
 
@@ -18,7 +18,7 @@ Stop development with Ctrl+C. Run `npm run verify` for lint, Vitest, production 
 
 ## Structure and distribution
 
-- [Entry and history routes](../../src/main.ts) initialize Vue, titles, focus and an error recovery link. [Shell](../../src/App.vue), [catalog view](../../src/ToolCatalog.vue) and [information view](../../src/InfoPage.vue) use semantic controls and [local styles](../../src/style.css). One small eager bundle is deliberate; no tool engines are imported. Only [metadata](../../src/catalog.ts) determines tool routes and categories.
+- [Entry and history routes](../../src/main.ts) initialize Vue, titles, focus and an error recovery link. [Shell](../../src/App.vue), [catalog view](../../src/ToolCatalog.vue) and [information view](../../src/InfoPage.vue) use semantic controls and [local styles](../../src/style.css). The [typed catalog](../../src/catalog.ts) supplies marks, names, descriptions, aliases, categories and routes. Available entries require their own lazy view loader; Upcoming entries cannot specify one. Until any tool is available, six information routes share the lazy [preview](../../src/ToolPreview.vue). Once a working entry exists, only available entries supply results, categories and routes.
 - [Preferences](../../src/theme.ts) default to system and store only a light/dark override in localStorage under `civit:theme`. No history or query persistence. Reset and clear currently have identical storage scope; extend separately if new data is approved. Hosts still see request metadata.
 - Serve **all** of `dist/` at the origin root. Return index HTML for navigation paths including reloads, never for missing assets. Mirror the [preview headers](../../vite.config.ts) at the eventual host; they are not embedded in static files. Revalidate HTML and the unhashed local icon; content-hashed assets may be immutable. No service worker, offline readiness, install prompt or remote fallback.
 
@@ -72,7 +72,7 @@ Pending at that baseline: actual host headers/fallback, physical mobile and othe
 2026-12-30 UTC · Fedora 45 x64. Shared Node 26.13.1/npm 11.20.0 did not match. Ran the checks below with isolated **Node 26.15.1/npm 12.2.3** on a clean copy of the working sources, preserving local dependencies and generated files. Changed the manifest and both lock names to `flavio`; dependency pins, engines and notices unchanged. No runtime changes.
 
 - Clean strict-peer install with scripts disabled, `npm ls --all`, manifest/lock root comparison, typecheck, zero-warning ESLint, Vitest (2/2), Vite production build and local Markdown target/anchor checks passed. Both license files were emitted. [Separate audit results](NPM-AUDIT.md): project 0; npm CLI 4 high and 12 moderate, unresolved.
-- [Browser suite](../../tests/shell.spec.ts): 8 tests before this change, **9 now**, including 4 storage scenarios: normal persistence/cancel/clear, upgrade, denied access and ineffective removal. The new test seeds `civit:theme=dark` in a fresh context before the first application navigation with light system media. It verifies dark rendering, confirms clear-all, then checks System/light, only the unrelated item remaining and no page or console errors.
+- [Browser suite](../../tests/shell.spec.ts): 8 tests before this change, **9 in Phase 3.1**, including 4 storage scenarios: normal persistence/cancel/clear, upgrade, denied access and ineffective removal. The new test seeds `civit:theme=dark` in a fresh context before the first application navigation with light system media. It verifies dark rendering, confirms clear-all, then checks System/light, only the unrelated item remaining and no page or console errors.
 - Playwright 1.66.1, headless Linux, loopback production preview: **Chromium 161.0.8219.4 9/9, Firefox 162.0.1 9/9, WebKit WPE 27.2 9/9**. [Default configuration](../../playwright.config.ts) remains Chromium. On a supported host install the other engines with `npx playwright install firefox webkit`, then run `npm run test:e2e -- --browser=firefox` and `npm run test:e2e -- --browser=webkit`. Fedora needed temporary Ubuntu 24.04 ICU 74, JPEG 8, XML 2 and x264 libraries in the WPE loader directory and a temporary config using `browserName: 'webkit'` and `launchOptions.executablePath: webkit.executablePath()` because the host codec check reads the global library cache. No system installation. WebKit is not Safari.
 - Firefox initially failed the long-title assertion: the font extended 0.3–1.1 CSS px below the line box while leaving at least 5.7 px before the description in the measured samples. The regression now checks width, vertical clipping and the actual text range against the next block, rather than treating visible font overhang as clipping.
 
@@ -84,13 +84,28 @@ Sampled computed colors against adjacent backgrounds (light/dark ratios): muted 
 
 Touch-emulated widths **320, 360, 390, 430, 671, 672, 768, 831, 832, 1366, 1920 and 2560** CSS px, four routes, both themes, 100%/200% root text (192 combinations). Checked open navigation, touch navigation to privacy at narrow widths, an unbroken catalog title, page overflow, sampled control/text bounds and title overlap. No failures observed; visible sampled controls excluding the hidden skip link measured at least 44 px high and 52 px wide. Separate Chromium tab zoom via a temporary local extension: 200% reduced 1366 to 683 CSS px, no page-wide overflow across the four routes. These are scripted checks plus source and accessibility-tree review, not manual usability sign-off. Live screen-reader testing, physical Android/iOS, real Safari and human visual review remain pending.
 
-### Current production measurements
+### Phase 3.1 production measurements
 
-Same five-pair procedure as the original baseline above, Chromium 161.0.8219.4, no throttling. Current distribution **120,122 bytes** including both notices; JS 101,781 bytes (38,822 gzip), CSS 10,724 (3,448 gzip), **42,270 bytes gzip combined**. Increases versus the pre-redesign baseline: 4,033 distributed and 1,353 compressed JS + CSS bytes. No optimization or causal timing claim.
+Same five-pair procedure as the original baseline above, Chromium 161.0.8219.4, no throttling. Phase 3.1 distribution **120,122 bytes** including both notices; JS 101,781 bytes (38,822 gzip), CSS 10,724 (3,448 gzip), **42,270 bytes gzip combined**. Increases versus the pre-redesign baseline: 4,033 distributed and 1,353 compressed JS + CSS bytes. No optimization or causal timing claim.
 
 | Search readiness | Trials in order (ms) | Median (ms) | Transfer per run (bytes) |
 | --- | --- | ---: | ---: |
 | Cold | 68.5, 53.3, 40.4, 41.9, 45.2 | 45.2 | 44,300 |
 | Reload | 18.0, 22.9, 16.9, 17.5, 17.4 | 17.5 | 1,200 |
 
-Phase 3.1 evidence only. Further work requires owner approval.
+## Phase 4 discovery
+
+Fedora 45 x64, isolated Node 26.15.1 and npm 12.2.3, unchanged project dependencies. `npm run verify` passed: zero-warning lint, [Vitest](../../tests/catalog.test.ts) 4/4, strict Vue typecheck, Vite production build and [Playwright](../../tests/shell.spec.ts) 10/10 in Chromium 161.0.8219.4. The same production suite passed 10/10 in Firefox 162.0.1 and 10/10 in WebKit WPE 27.2 using temporary executable paths and the WPE libraries described above. Default configuration remains Chromium.
+
+- Search trims and matches case-insensitive substrings of names, aliases, descriptions and categories in catalog order. Category changes keep the query. Clearing an empty result restores all entries and search focus. Back and Forward restore destinations, not discarded filters. Checks covered all six informational routes, refresh, direct navigation, unknown paths, keyboard focus, preference compatibility and absence of processing controls.
+- Production interception showed one initial JS file, no requests from search, and only the shared preview JS on first result activation. The synthetic search marker did not enter the URL, history state, checked storage or logs. Each of the six descriptions occurred once across emitted JS. Two test-only loaders verified that available entries exclude previews and navigation invokes only the selected loader. No real processor exists to measure.
+- Chromium, both themes: no horizontal overflow detected for catalog, empty results or preview at 320, 360, 390, 430, 768, 1366, 1920 and 2560 CSS px. Temporary axe-core 4.14.1 reported no violations in 12 scans of those states at 320 and 1366 px (WCAG A/AA tags through 2.2). Browser tests also exercised reduced motion and enlarged text. Not a conformance claim: human visual and screen-reader review, physical Android/iOS, Safari and host verification remain pending.
+
+Production distribution: **122,745 bytes** including notices (+2,623 vs Phase 3.1). Node gzip per file: entry JS 39,613, CSS 3,448, **43,061 bytes initially** (+791); preview JS 513 raw / 377 gzip, **43,438 bytes combined** (+1,168).
+
+Same five-pair Chromium loopback procedure as above; filtering verified after each load. These are local observations, not a speed guarantee.
+
+| Search readiness | Trials in order (ms) | Median (ms) | Transfer per run (bytes) |
+| --- | --- | ---: | ---: |
+| Cold | 71.3, 45.4, 44.3, 42.0, 55.7 | 45.4 | 45,091 |
+| Reload | 18.2, 18.3, 18.5, 17.3, 19.4 | 18.3 | 1,200 |
