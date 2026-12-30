@@ -1,6 +1,6 @@
 # Implementation roadmap · owner gates
 
-**Phase 3 foundation implemented for review; Phase 4 awaits approval.** See [foundation evidence](../development/DEVELOPMENT.md). No milestone below authorizes code, dependency installation, deployment or publication. The [PRD](../product/PRODUCT-REQUIREMENTS.md) controls release scope. Use [architecture](ARCHITECTURE.md), [technical evidence](TECHNICAL-VALIDATION.md) and [dependency review](DEPENDENCY-AND-LICENSE-REVIEW.md) for decisions, not as substitutes for [acceptance checks](../product/ACCEPTANCE-CRITERIA.md).
+**Phase 4 discovery implemented for review; Phase 5 (TXT1) awaits approval.** See [discovery evidence](../development/DEVELOPMENT.md#phase-4-discovery). No milestone below authorizes code, dependency installation, deployment or publication. The [PRD](../product/PRODUCT-REQUIREMENTS.md) controls release scope. Use [architecture](ARCHITECTURE.md), [technical evidence](TECHNICAL-VALIDATION.md) and [dependency review](DEPENDENCY-AND-LICENSE-REVIEW.md) for decisions, not as substitutes for [acceptance checks](../product/ACCEPTANCE-CRITERIA.md).
 
 ## Before implementation
 
