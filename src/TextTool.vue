@@ -7,13 +7,19 @@ const props = defineProps<{
   tool: Extract<Tool, { availability: 'Available' }>
   state: ReturnType<typeof useTextTool>
   action: string
+  withoutSource?: boolean
 }>()
 const emit = defineEmits<{ run: [] }>()
 const { source, result, preview, truncated, extension, error, status, edit, copy, download, reset } = props.state
 const input = ref<HTMLTextAreaElement>()
+const runButton = ref<HTMLButtonElement>()
+
+function focusStart() {
+  (input.value ?? runButton.value)?.focus()
+}
 
 watch(error, message => {
-  if (message) input.value?.focus()
+  if (message) focusStart()
 }, { flush: 'post' })
 
 // Also clear a document parked in the browser's back/forward cache.
@@ -25,7 +31,7 @@ onUnmounted(() => {
 
 function submit() {
   emit('run')
-  if (error.value) input.value?.focus()
+  if (error.value) focusStart()
 }
 </script>
 
@@ -34,25 +40,26 @@ function submit() {
     <RouterLink to="/">← Back to catalog</RouterLink>
     <h1>{{ tool.name }}</h1>
     <p><slot name="instructions" /> Processing runs locally in your browser. Flavio doesn’t save your text.</p>
-    <div class="grid grid-cols-1 gap-2">
+    <div v-if="!withoutSource" class="grid grid-cols-1 gap-2">
       <label for="source" class="font-bold">Source text</label>
       <textarea id="source" ref="input" :value="source" rows="5" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
         :aria-invalid="!!error" :aria-describedby="error ? 'source-error' : undefined" @input="edit(($event.target as HTMLTextAreaElement).value)" />
       <p id="source-error" role="alert" class="font-semibold">{{ error }}</p>
     </div>
     <slot />
-    <button class="primary justify-self-start" @click="submit">{{ action }}</button>
+    <button ref="runButton" class="primary justify-self-start" :aria-describedby="withoutSource && error ? 'generation-error' : undefined" @click="submit">{{ action }}</button>
+    <p v-if="withoutSource" id="generation-error" role="alert" class="font-semibold">{{ error }}</p>
     <div class="grid grid-cols-1 gap-2">
       <label for="result" class="font-bold">Result</label>
       <p v-if="truncated" id="preview-note">Partial preview. Copy and Download use the full result.</p>
-      <textarea id="result" :aria-describedby="truncated ? 'preview-note' : undefined" :value="preview" rows="5" readonly autocomplete="off" spellcheck="false" />
+      <textarea id="result" :aria-describedby="truncated ? 'preview-note' : undefined" :value="preview" :rows="withoutSource ? 2 : 5" readonly autocomplete="off" spellcheck="false" />
       <div class="flex flex-wrap gap-3">
         <button :disabled="!result" @click="copy">Copy</button>
         <button :disabled="!result" @click="download">Download {{ extension }}</button>
       </div>
       <p role="status" class="min-h-7">{{ status }}</p>
     </div>
-    <button class="justify-self-start" @click="reset(); input?.focus()">Reset</button>
+    <button class="justify-self-start" @click="reset(); focusStart()">Reset</button>
   </article>
 </template>
 
