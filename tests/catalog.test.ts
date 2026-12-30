@@ -9,7 +9,7 @@ test('aliases are case insensitive, trimmed and scoped to the selected category'
   expect(filterTools('  ', 'All')).toEqual(tools)
 })
 
-test('each preview has its own stable identity and unambiguous path', () => {
+test('each entry has its own stable identity and unambiguous path', () => {
   expect(new Set(tools.map(tool => tool.id)).size).toBe(tools.length)
   expect(new Set(tools.map(tool => tool.route.toLowerCase())).size).toBe(tools.length)
 })
@@ -17,6 +17,10 @@ test('each preview has its own stable identity and unambiguous path', () => {
 test('names, categories and shared aliases match in catalog order', () => {
   const ids = (query: string) => filterTools(query, 'All').map(tool => tool.id)
   expect(ids('  CASE Converter ')).toEqual(['TXT1'])
+  expect(ids('uppercase')).toEqual(['TXT1'])
+  expect(ids('LOWERCASE')).toEqual(['TXT1'])
+  expect(ids('pretty print')).toEqual(['DEV1'])
+  expect(ids('MINIFY')).toEqual(['DEV1'])
   expect(ids('developer')).toEqual(['DEV1', 'DEV2', 'DEV3', 'DEV4'])
   expect(ids('decode')).toEqual(['DEV2', 'DEV3'])
 })
@@ -31,7 +35,7 @@ test('working entries exclude previews and resolve only the selected view', asyn
     { ...fixture, id: 'B', name: 'Second', route: '/tools/second', view: second },
   ]
   const routes = discoverable(entries).map(toolRoute)
-  expect(routes.map(route => route.name)).toEqual(['A', 'B'])
+  expect(routes.map(route => route.name)).toEqual(['TXT1', 'TXT2', 'DEV1', 'A', 'B'])
   const router = createRouter({ history: createMemoryHistory(), routes })
   expect(first).not.toHaveBeenCalled()
   await router.push('/tools/first')
