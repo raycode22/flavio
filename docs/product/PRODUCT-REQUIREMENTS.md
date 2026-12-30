@@ -29,7 +29,7 @@ Each ID below maps to an observable check in [acceptance criteria](ACCEPTANCE-CR
 
 | ID | User requirement |
 | --- | --- |
-| UX1 | Browse populated categories and search locally by name, category or alias, ignoring case and surrounding spaces. Show short descriptions, a resettable no-match state, stable tool links and working browser history. Never publish placeholder tools. |
+| UX1 | Browse the seven [catalog categories](TOOL-CATALOG.md#sidebar-categories), identify categories with no available tools and search locally by name, category or alias, ignoring case and surrounding spaces. Show short descriptions, a resettable no-match state, stable tool links and working browser history. Never publish placeholder tools. |
 | UX2 | On one screen show the purpose, processing location, labeled input or generator, relevant settings, primary action, distinct result and reset. Permit editing and rerunning without re-entry. Never present an old result as current after input, option changes or failure. |
 | UX3 | Display text literally. Copy only on request, confirm only actual success and offer selectable output if clipboard access fails. Offer a user-initiated, correctly labeled local download with a safe suggested name and matching extension. Clear resets input, settings, result and errors. Do not overwrite source files. |
 | UX4 | Explain invalid, empty or unsupported input next to the affected control, preserve editable input and suggest recovery. Never send input elsewhere when a capability is missing. Keep navigation usable after failure. |
