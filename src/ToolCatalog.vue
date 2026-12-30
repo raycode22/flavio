@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { filterTools, type Category, type tools } from './catalog'
+import { filterTools, preview, type Category } from './catalog'
 
 const query = ref('')
 const props = defineProps<{ category: Category }>()
 const emit = defineEmits<{ resetCategory: [] }>()
 const search = ref<HTMLInputElement>()
 const results = computed(() => filterTools(query.value, props.category))
-const marks: Record<typeof tools[number]['id'], string> = {
-  TXT1: 'Aa', TXT2: '¶', DEV1: '{ }', DEV2: '64', DEV3: '%', DEV4: '#',
-}
 function reset() {
   query.value = ''
   emit('resetCategory')
@@ -22,7 +19,7 @@ function reset() {
     <div class="intro-line">
       <div>
         <h1>Everyday tools<span>.</span></h1>
-        <p>Explore what’s coming to Flavio.</p>
+        <p v-if="preview">Explore what’s coming to Flavio. No tools are available yet.</p>
       </div>
       <svg class="motif" viewBox="0 0 188 80" aria-hidden="true">
         <circle cx="43" cy="49" r="26" fill="var(--sun)"/>
@@ -33,19 +30,19 @@ function reset() {
     </div>
     <label class="search flex items-center gap-3">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-      <span class="sr-only">Search upcoming tools</span>
+      <span class="sr-only">{{ preview ? 'Search upcoming tools' : 'Search tools' }}</span>
       <input ref="search" v-model="query" type="search" placeholder="Search tools or keywords" autocomplete="off" spellcheck="false" autocapitalize="off" class="min-w-0 flex-1">
     </label>
   </section>
   <div class="results flex flex-wrap items-baseline justify-between gap-2">
     <h2>{{ category === 'All' ? 'All tools' : category }}</h2>
-    <p role="status">{{ results.length }} upcoming {{ results.length === 1 ? 'tool' : 'tools' }}</p>
+    <p role="status">{{ results.length }} {{ preview ? 'upcoming ' : '' }}{{ results.length === 1 ? 'tool' : 'tools' }}</p>
   </div>
   <ul v-if="results.length" class="tools grid gap-4">
     <li v-for="tool in results" :key="tool.id" :class="{ 'text-tool': tool.category === 'Text' }">
       <RouterLink :to="tool.route" class="card">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="mark" aria-hidden="true">{{ marks[tool.id] }}</span>
+          <span class="mark" aria-hidden="true">{{ tool.mark }}</span>
           <span class="badge">{{ tool.availability }}</span>
         </div>
         <h3>{{ tool.name }}</h3>
