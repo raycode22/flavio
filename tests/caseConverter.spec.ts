@@ -9,9 +9,9 @@ test('discovery loads only TXT1; keyboard conversion invalidates stale results a
     if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname)
   })
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /Available/ })).toHaveCount(3)
-  await expect(page.getByRole('link', { name: /Upcoming/ })).toHaveCount(3)
-  await page.getByRole('button', { name: 'Text', exact: true }).click()
+  await expect(page.getByRole('link', { name: /Available/ })).toHaveCount(6)
+  await expect(page.getByRole('link', { name: /Upcoming/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Text Tools', exact: true }).click()
   const card = page.getByRole('link', { name: /Available.*Case converter/ })
   for (const term of ['Case converter', 'uppercase', 'lowercase']) {
     await page.getByRole('searchbox').fill(term)
