@@ -1,11 +1,23 @@
 import type { Component } from 'vue'
 import type { RouteRecordRaw } from 'vue-router'
 
+export const categoryLabels = {
+  All: 'All tools',
+  Image: 'Image Tools',
+  Media: 'Video and Music/Audio Tools',
+  Text: 'Text Tools',
+  PDF: 'PDF Tools',
+  Developer: 'Coding Tools',
+  Security: 'Security Tools',
+  Codes: 'QR & Barcode Tools',
+} as const
+export type Category = keyof typeof categoryLabels
+
 interface Metadata {
   id: string
   name: string
   description: string
-  category: 'Text' | 'Developer'
+  category: Exclude<Category, 'All'>
   route: `/tools/${string}`
   mark: string
   aliases: readonly string[]
@@ -38,17 +50,20 @@ const catalog = [
   },
   {
     id: 'DEV2', name: 'Base64 text', category: 'Developer', route: '/tools/base64',
-    mark: '64', availability: 'Upcoming', aliases: ['encode', 'decode'],
+    mark: '64', availability: 'Available', aliases: ['encode', 'decode'],
+    view: () => import('./Base64Text.vue'),
     description: 'Convert UTF-8 text to and from Base64.',
   },
   {
     id: 'DEV3', name: 'URL component', category: 'Developer', route: '/tools/url-component',
-    mark: '%', availability: 'Upcoming', aliases: ['percent encode', 'decode'],
+    mark: '%', availability: 'Available', aliases: ['percent encode', 'decode'],
+    view: () => import('./UrlComponent.vue'),
     description: 'Encode or decode one part of a web address.',
   },
   {
     id: 'DEV4', name: 'UUID generator', category: 'Developer', route: '/tools/uuid',
-    mark: '#', availability: 'Upcoming', aliases: ['GUID', 'random ID'], capabilities: ['secure randomness'],
+    mark: '#', availability: 'Available', aliases: ['GUID', 'random ID'], capabilities: ['secure randomness'],
+    view: () => import('./UuidGenerator.vue'),
     description: 'Create a random version 4 identifier.',
   },
 ] as const satisfies readonly Tool[]
@@ -69,11 +84,12 @@ export function toolRoute(tool: Tool): RouteRecordRaw {
 
 // The development preview retains informational routes; launch excludes them.
 export const tools = discoverable(catalog, true)
-export const categories = ['All', ...new Set(tools.map(tool => tool.category))] as const
-export type Category = typeof categories[number]
+export const categories = (Object.keys(categoryLabels) as Category[]).map(name => ({
+  name, label: categoryLabels[name], count: filterTools('', name).length,
+}))
 
 export function filterTools(query: string, category: Category) {
   const term = query.trim().toLowerCase()
   return tools.filter(tool => (category === 'All' || tool.category === category) &&
-    [tool.name, tool.category, tool.description, ...tool.aliases].some(value => value.toLowerCase().includes(term)))
+    [tool.name, tool.category, categoryLabels[tool.category], tool.description, ...tool.aliases].some(value => value.toLowerCase().includes(term)))
 }
