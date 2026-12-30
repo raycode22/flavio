@@ -1,6 +1,6 @@
-# Civit development · Phase 3
+# Flavio development · Phase 3
 
-This is a static preview, not the MVP. The [roadmap](../architecture/IMPLEMENTATION-ROADMAP.md) reserves complete discovery and lazy tool entry points for Phase 4. The foundation brief allows browsing upcoming metadata only. Civit and the original SVG are placeholders; the repository name, app license, final brand, host and release are separate decisions.
+This is a static preview, not the MVP. The [roadmap](../architecture/IMPLEMENTATION-ROADMAP.md) reserves complete discovery and lazy tool entry points for Phase 4. The foundation brief allows browsing upcoming metadata only. Follow the [UI/UX design specification](../product/UI-UX-DESIGN.md) for the category sidebar, responsive catalog, themes and [local mark](../../public/flavio.svg). The private package is `flavio`. Retain `civit:theme` solely for preference compatibility. App license, hosting and release remain separate decisions.
 
 ## Reproduce
 
@@ -37,11 +37,11 @@ Compared [registry](https://registry.npmjs.org/) releases, engines and peers wit
 
 TypeScript 7.1.2 is outside typescript-eslint's >=4.8.4 and <6.1.0 peer range. vue-tsc 3.4.5 introduces Volar 2.5.0-alpha.3; 3.4.4 resolves stable Volar 2.4.35. Recheck both restrictions when upgrading. No Nuxt UI, state framework, processing dependency or PWA package. Review the lock diff, licenses, scripts and advisories before updates; rerun clean install and verification.
 
-Project audit: **0 reported vulnerabilities** at verification, not a guarantee. Separately, auditing the isolated npm CLI bootstrap reported **16 findings (4 high, 12 moderate)** in its own dependency tree including tar and promzard. These are not application dependencies or browser code. This tooling risk remains open; use trusted inputs, avoid arbitrary initialization scripts and recheck patched npm releases. No forced downgrade or global update. Installation used disabled lifecycle scripts. Only optional macOS fsevents declared an install script. Six nested WASM dependencies are bundled within the integrity-checked optional Tailwind archive, not separate downloads; the initial per-record integrity check incorrectly flagged these. No deprecated or prerelease lock records found.
+Original Phase 3 project audit: **0 reported vulnerabilities** at verification, not a guarantee. Separately, auditing the isolated npm CLI bootstrap reported **16 findings (4 high, 12 moderate)** in its own dependency tree including tar and promzard. These are not application dependencies or browser code. This tooling risk remains open; use trusted inputs, avoid arbitrary initialization scripts and recheck patched npm releases. No forced downgrade or global update. Installation used disabled lifecycle scripts. Only optional macOS fsevents declared an install script. Six nested WASM dependencies are bundled within the integrity-checked optional Tailwind archive, not separate downloads; the initial per-record integrity check incorrectly flagged these. No deprecated or prerelease lock records found.
 
 Keep generated **third-party-licenses.txt** (Vue runtime modules and Router) and **tailwind-license.txt** (CSS) with the distribution. These MIT notices cover the bundled dependencies identified here. System fonts, original local icon and inline search graphic need no remote service. The tooling tree including MPL-2.0 Lightning CSS and Apache-2.0 TypeScript/Playwright is not shipped with the static site. Recheck notices, source obligations and any generated helpers if outputs or redistribution change. No application license is implied.
 
-## Evidence · Linux x64, Chromium 161.0.8219.4
+## Original Phase 3 evidence before the Flavio redesign · Linux x64, Chromium 161.0.8219.4
 
 Clean strict-peer installation and tree check, lint (zero warnings), typecheck, two unit tests, production build and six browser tests passed. Initial failures for DOM globals, a strict template attribute and an unused parameter were corrected. The development server rendered and filtered the catalog. [Browser checks](../../tests/shell.spec.ts) cover keyboard and focus, Back and reload, every preview, missing routes and JS, filtering, 320 px reflow, OS theme, cancellation, scoped clearing and denied or ineffective storage. Also checked touch emulation and widths 320, 375, 640, 760 and 1280 CSS pixels.
 
@@ -65,4 +65,32 @@ Total distribution **116089 bytes**, including notices. JS + CSS **40917 bytes g
 
 One unthrottled Chromium process, five fresh contexts, one navigation then reload per context on loopback Vite preview, no interception during timing. At document start observe DOM additions, mark performance time when the search input is enabled and has layout, then verify filtering after load. Sum navigation and resource transferSize at load (browser-reported, includes estimated overhead; not packet capture). Timings in trial order: cold 47.1, 40.7, 41.8, 40.3, 45.3 ms; reload 18.6, 16, 17.5, 16.8, 15.8 ms. This is a local shell baseline, not a performance guarantee or first-tool measurement.
 
-Still pending: actual host headers/fallback, physical mobile and other browsers, manual 200% zoom, contrast and assistive-technology review, tool readiness, resource budgets, offline preparation and update recovery. See [acceptance gates](../product/ACCEPTANCE-CRITERIA.md). No release or later phase is authorized.
+Pending at that baseline: actual host headers/fallback, physical mobile and other browsers, manual 200% zoom, contrast and assistive-technology review, tool readiness, resource budgets, offline preparation and update recovery. See [acceptance gates](../product/ACCEPTANCE-CRITERIA.md). No release or later phase is authorized.
+
+## Phase 3.1 verification
+
+2026-12-30 UTC · Fedora 45 x64. Shared Node 26.13.1/npm 11.20.0 did not match. Ran the checks below with isolated **Node 26.15.1/npm 12.2.3** on a clean copy of the working sources, preserving local dependencies and generated files. Changed the manifest and both lock names to `flavio`; dependency pins, engines and notices unchanged. No runtime changes.
+
+- Clean strict-peer install with scripts disabled, `npm ls --all`, manifest/lock root comparison, typecheck, zero-warning ESLint, Vitest (2/2), Vite production build and local Markdown target/anchor checks passed. Both license files were emitted. [Separate audit results](NPM-AUDIT.md): project 0; npm CLI 4 high and 12 moderate, unresolved.
+- [Browser suite](../../tests/shell.spec.ts): 8 tests before this change, **9 now**, including 4 storage scenarios: normal persistence/cancel/clear, upgrade, denied access and ineffective removal. The new test seeds `civit:theme=dark` in a fresh context before the first application navigation with light system media. It verifies dark rendering, confirms clear-all, then checks System/light, only the unrelated item remaining and no page or console errors.
+- Playwright 1.66.1, headless Linux, loopback production preview: **Chromium 161.0.8219.4 9/9, Firefox 162.0.1 9/9, WebKit WPE 27.2 9/9**. [Default configuration](../../playwright.config.ts) remains Chromium. On a supported host install the other engines with `npx playwright install firefox webkit`, then run `npm run test:e2e -- --browser=firefox` and `npm run test:e2e -- --browser=webkit`. Fedora needed temporary Ubuntu 24.04 ICU 74, JPEG 8, XML 2 and x264 libraries in the WPE loader directory and a temporary config using `browserName: 'webkit'` and `launchOptions.executablePath: webkit.executablePath()` because the host codec check reads the global library cache. No system installation. WebKit is not Safari.
+- Firefox initially failed the long-title assertion: the font extended 0.3–1.1 CSS px below the line box while leaving at least 5.7 px before the description in the measured samples. The regression now checks width, vertical clipping and the actual text range against the next block, rather than treating visible font overhang as clipping.
+
+### Accessibility and layout sample
+
+WCAG 2.2 AA assessment, not certification. Chromium, both themes. Temporary axe-core 4.14.1, WCAG A/AA tags through 2.2: no reported violations on catalog, privacy, JSON preview and missing route at 320 and 1366 px (16 scans); empty search also checked. Contrast needed review, including decorative arrows. Inspected semantic landmarks, heading order, names, pressed state and status in the accessibility tree. Keyboard checks covered skip, menu/Escape, Tab through search, result activation, main focus and recovery. Observed 3 px focus outlines and forced-color selected underline; reduced motion removed card motion in the suite.
+
+Sampled computed colors against adjacent backgrounds (light/dark ratios): muted text including placeholder at least 6.26/9.16, control borders 3.80/5.86, accent focus on page or panel at least 9.55/8.75, selected text 10.15/10.28, hover text on tint 8.79/6.46 and large heading punctuation 3.62/6.69. Decorative arrows use accent on panel (10.15/8.75).
+
+Touch-emulated widths **320, 360, 390, 430, 671, 672, 768, 831, 832, 1366, 1920 and 2560** CSS px, four routes, both themes, 100%/200% root text (192 combinations). Checked open navigation, touch navigation to privacy at narrow widths, an unbroken catalog title, page overflow, sampled control/text bounds and title overlap. No failures observed; visible sampled controls excluding the hidden skip link measured at least 44 px high and 52 px wide. Separate Chromium tab zoom via a temporary local extension: 200% reduced 1366 to 683 CSS px, no page-wide overflow across the four routes. These are scripted checks plus source and accessibility-tree review, not manual usability sign-off. Live screen-reader testing, physical Android/iOS, real Safari and human visual review remain pending.
+
+### Current production measurements
+
+Same five-pair procedure as the original baseline above, Chromium 161.0.8219.4, no throttling. Current distribution **120,122 bytes** including both notices; JS 101,781 bytes (38,822 gzip), CSS 10,724 (3,448 gzip), **42,270 bytes gzip combined**. Increases versus the pre-redesign baseline: 4,033 distributed and 1,353 compressed JS + CSS bytes. No optimization or causal timing claim.
+
+| Search readiness | Trials in order (ms) | Median (ms) | Transfer per run (bytes) |
+| --- | --- | ---: | ---: |
+| Cold | 68.5, 53.3, 40.4, 41.9, 45.2 | 45.2 | 44,300 |
+| Reload | 18.0, 22.9, 16.9, 17.5, 17.4 | 17.5 | 1,200 |
+
+Phase 3.1 evidence only. Further work requires owner approval.
