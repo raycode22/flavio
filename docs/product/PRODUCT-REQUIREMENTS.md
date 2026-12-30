@@ -1,10 +1,10 @@
-# Civit product requirements
+# Flavio product requirements
 
-**Phase 1 · Specification for owner review.** This is the single PRD. It specifies outcomes, not a technology selection or a claim that Civit already delivers them.
+**Phase 1 · Accepted product scope.** This is the single PRD. It specifies outcomes, not a technology selection or a claim that Flavio already delivers them.
 
 ## Vision and audience
 
-Civit is a free browser toolbox for finishing everyday digital tasks without opening an account, sending private inputs to a service, or installing a different program for each task. An occasional user should be able to find a task in everyday language. A developer should be able to inspect a transformation before copying it. A person on a phone or intermittent connection should know what will still work offline. Later, creators and document users should be able to process local files without giving up those properties.
+Flavio is a free browser toolbox for finishing everyday digital tasks without opening an account, sending private inputs to a service, or installing a different program for each task. An occasional user should be able to find a task in everyday language. A developer should be able to inspect a transformation before copying it. A person on a phone or intermittent connection should know what will still work offline. Later, creators and document users should be able to process local files without giving up those properties.
 
 The differentiator is the combination of a searchable catalog, predictable input-to-result interaction, visible processing boundaries and honest offline readiness. Favor a few trustworthy operations over a large directory of unfinished tools. Keep it maintainable by one person: one web experience, no required native runtime, no paid tiers or separate processing service.
 
@@ -35,13 +35,13 @@ Each ID below maps to an observable check in [acceptance criteria](ACCEPTANCE-CR
 | UX4 | Explain invalid, empty or unsupported input next to the affected control, preserve editable input and suggest recovery. Never send input elsewhere when a capability is missing. Keep navigation usable after failure. |
 | PRIV1 | The web product must run from static resources, without accounts, subscriptions, application backend, database server, remote processing, analytics, tracking, advertising or telemetry. No tool needs an external API. Explain that ordinary host requests may expose request metadata and that browser or OS behavior is separate. |
 | PRIV2 | Keep user content, filenames, settings containing content, search terms and results out of URLs, application logs, persistent stores and resource caches. Treat pasted or decoded content as data, not executable markup. Do not read the clipboard automatically. Clear transient content on reset and tool exit. |
-| PRIV3 | Disclose any retained local preferences and purpose. Provide clear preferences and clear all Civit data; later include separate history and engine controls. Confirm destructive clearing, limit it to Civit and explain its effect on offline access. Never claim to erase files, clipboard contents, browser history or host logs. Core tools must tolerate denied storage. |
+| PRIV3 | Disclose any retained local preferences and purpose. Provide clear preferences and clear all Flavio data; later include separate history and engine controls. Confirm destructive clearing, limit it to Flavio and explain its effect on offline access. Never claim to erase files, clipboard contents, browser history or host logs. Core tools must tolerate denied storage. |
 | ASSET1 | Ship essential icons and icon libraries, favicon, app icons, fonts and weights, branding, illustrations, styles, scripts, dependencies and tool resources with the app. System fonts are acceptable. No external resource required for first render, processing, installation or normal desktop use. No silent CDN fallback. |
 | PERF1 | Load discovery and the selected tool without executing unrelated tools or downloading heavy engines. Defer other tool resources until opened or deliberately prepared offline. Record cold start, first usable tool, repeated use, transferred bytes and main-thread stalls on representative devices. |
 | PERF2 | Avoid redundant full input copies and unbounded previews. Keep navigation and cancellation responsive during expensive operations; move blocking computation to a worker when needed. Bound concurrent expensive work, release transient resources on every exit and recover from resource failure without a page reload. |
 | WEB1 | Every launch operation must run in a supported browser without desktop installation, extensions or native helpers. Detect missing capabilities before use and distinguish unsupported operations from offline resources. |
 | UI1 | Target WCAG 2.2 AA. Support keyboard-only operation, visible unobscured focus, logical order, meaningful headings, accessible names, associated errors and screen-reader status announcements. No pointer-only controls, color-only signals or essential animation. Respect reduced motion. |
-| UI2 | Provide system, light and dark themes with consistent labels, focus states, spacing and action order. Reflow for narrow phones, desktop, zoom and touch. Keep the primary action reachable without onboarding, login or unrelated dialogs. |
+| UI2 | Follow the [UI/UX design specification](UI-UX-DESIGN.md). Provide system, light and dark themes with consistent labels, focus states, spacing and action order. Reflow for narrow phones, desktop, zoom and touch. Keep the primary action reachable without onboarding, login or unrelated dialogs. |
 
 ## Must Have · initial public release
 
