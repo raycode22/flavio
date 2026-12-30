@@ -1,6 +1,6 @@
-# Civit · Foundation preview
+# Flavio · Foundation preview
 
-Civit (working name; repository originally Flavio) is a local-first browser utility suite in development. Browse six upcoming tools, filter the catalog and choose a theme. **No tools or offline functionality are available yet.** No backend, accounts or external asset services are required.
+Flavio is a local-first browser utility suite in development. Browse six upcoming tools, search or filter by category and choose a theme. **No tools or offline functionality are available yet.** No backend, accounts or external asset services are required.
 
 Use Node 26.15.1 LTS and npm 12.2.3. See the [development guide](docs/development/DEVELOPMENT.md) for prerequisites, toolchain advisories and results.
 
