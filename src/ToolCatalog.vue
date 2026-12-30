@@ -1,53 +1,61 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { categories, filterTools, type Category, type tools } from './catalog'
+import { filterTools, type Category, type tools } from './catalog'
 
 const query = ref('')
-const category = ref<Category>('All')
+const props = defineProps<{ category: Category }>()
+const emit = defineEmits<{ resetCategory: [] }>()
 const search = ref<HTMLInputElement>()
-const results = computed(() => filterTools(query.value, category.value))
+const results = computed(() => filterTools(query.value, props.category))
 const marks: Record<typeof tools[number]['id'], string> = {
   TXT1: 'Aa', TXT2: '¶', DEV1: '{ }', DEV2: '64', DEV3: '%', DEV4: '#',
 }
 function reset() {
   query.value = ''
-  category.value = 'All'
+  emit('resetCategory')
   search.value?.focus()
 }
 </script>
 
 <template>
   <section class="intro">
-    <p class="eyebrow">Catalog preview</p>
-    <h1>Everyday tools<span>.</span></h1>
-    <p>Explore what’s coming to Civit. Search stays in your browser.</p>
+    <div class="intro-line">
+      <div>
+        <h1>Everyday tools<span>.</span></h1>
+        <p>Explore what’s coming to Flavio.</p>
+      </div>
+      <svg class="motif" viewBox="0 0 188 80" aria-hidden="true">
+        <circle cx="43" cy="49" r="26" fill="var(--sun)"/>
+        <path d="M64 75V42a34 34 0 0 1 68 0v33h-23V42a11 11 0 0 0-22 0v33z" fill="currentColor"/>
+        <path d="M152 12v38m-19-19h38m-32-13 26 26m0-26-26 26" stroke="var(--spark)" stroke-width="8"/>
+        <circle cx="165" cy="67" r="7" fill="currentColor"/>
+      </svg>
+    </div>
     <label class="search flex items-center gap-3">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <span class="sr-only">Search upcoming tools</span>
-      <input ref="search" v-model="query" type="search" placeholder="Search by name or keyword" autocomplete="off" spellcheck="false" autocapitalize="off" class="min-w-0 flex-1">
+      <input ref="search" v-model="query" type="search" placeholder="Search tools or keywords" autocomplete="off" spellcheck="false" autocapitalize="off" class="min-w-0 flex-1">
     </label>
   </section>
-  <div class="filters flex flex-wrap items-center justify-between gap-4">
-    <div role="group" aria-label="Categories" class="flex flex-wrap gap-2">
-      <button v-for="item in categories" :key="item" :aria-pressed="category === item" @click="category = item">{{ item }}</button>
-    </div>
+  <div class="results flex flex-wrap items-baseline justify-between gap-2">
+    <h2>{{ category === 'All' ? 'All tools' : category }}</h2>
     <p role="status">{{ results.length }} upcoming {{ results.length === 1 ? 'tool' : 'tools' }}</p>
   </div>
-  <ul v-if="results.length" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  <ul v-if="results.length" class="tools grid gap-4">
     <li v-for="tool in results" :key="tool.id" :class="{ 'text-tool': tool.category === 'Text' }">
       <RouterLink :to="tool.route" class="card">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="mark" aria-hidden="true">{{ marks[tool.id] }}</span>
           <span class="badge">{{ tool.availability }}</span>
         </div>
-        <h2>{{ tool.name }}</h2>
+        <h3>{{ tool.name }}</h3>
         <p>{{ tool.description }}</p>
         <div class="category flex items-center justify-between"><span>{{ tool.category }}</span><span aria-hidden="true">→</span></div>
       </RouterLink>
     </li>
   </ul>
   <div v-else class="empty text-center">
-    <h2>No matching tools</h2>
+    <h3>No matching tools</h3>
     <button class="mt-4" @click="reset">Clear search and filters</button>
   </div>
 </template>
