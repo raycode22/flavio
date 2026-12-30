@@ -20,17 +20,20 @@ export type Tool = Readonly<Metadata & (
 const catalog = [
   {
     id: 'TXT1', name: 'Case converter', category: 'Text', route: '/tools/case-converter',
-    mark: 'Aa', availability: 'Upcoming', aliases: ['uppercase', 'lowercase'],
+    mark: 'Aa', availability: 'Available', aliases: ['uppercase', 'lowercase'],
+    view: () => import('./CaseConverter.vue'),
     description: 'Switch text between uppercase and lowercase.',
   },
   {
     id: 'TXT2', name: 'Text formatter', category: 'Text', route: '/tools/text-formatter',
-    mark: '¶', availability: 'Upcoming', aliases: ['trim', 'clean whitespace'],
+    mark: '¶', availability: 'Available', aliases: ['trim', 'clean whitespace'],
+    view: () => import('./TextFormatter.vue'),
     description: 'Trim line edges and normalize line breaks.',
   },
   {
-    id: 'DEV1', name: 'JSON formatter and validator', category: 'Developer', route: '/tools/json',
-    mark: '{ }', availability: 'Upcoming', aliases: ['pretty print', 'minify'],
+    id: 'DEV1', name: 'JSON Formatter and Validator', category: 'Developer', route: '/tools/json-formatter',
+    mark: '{ }', availability: 'Available', aliases: ['pretty print', 'minify'],
+    view: () => import('./JsonFormatter.vue'),
     description: 'Check JSON syntax and adjust indentation or compact the text.',
   },
   {
@@ -50,10 +53,8 @@ const catalog = [
   },
 ] as const satisfies readonly Tool[]
 
-// Until the first tool ships, the preview offers information pages only.
-export function discoverable(entries: readonly Tool[]) {
-  const available = entries.filter(tool => tool.availability === 'Available')
-  return available.length ? available : entries
+export function discoverable(entries: readonly Tool[], includeUpcoming = false) {
+  return entries.filter(tool => includeUpcoming || tool.availability === 'Available')
 }
 
 export function toolRoute(tool: Tool): RouteRecordRaw {
@@ -66,8 +67,8 @@ export function toolRoute(tool: Tool): RouteRecordRaw {
   }
 }
 
-export const tools = discoverable(catalog)
-export const preview = tools.every(tool => tool.availability === 'Upcoming')
+// The development preview retains informational routes; launch excludes them.
+export const tools = discoverable(catalog, true)
 export const categories = ['All', ...new Set(tools.map(tool => tool.category))] as const
 export type Category = typeof categories[number]
 
