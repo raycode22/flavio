@@ -1,22 +1,14 @@
 <script setup lang="ts">
-import type { Tool } from './catalog'
+import { preview } from './catalog'
 import { clearData, theme } from './theme'
-
-defineProps<{ tool?: Tool }>()
 </script>
 
 <template>
   <article class="info grid gap-5">
     <RouterLink to="/">← Back to catalog</RouterLink>
-    <template v-if="tool">
-      <p class="eyebrow">{{ tool.category }} · {{ tool.availability }}</p>
-      <h1>{{ tool.name }}</h1>
-      <p>{{ tool.description }}</p>
-      <p>This tool is not available in the preview.</p>
-    </template>
-    <template v-else-if="$route.name === 'privacy'">
+    <template v-if="$route.name === 'privacy'">
       <h1>Privacy &amp; data</h1>
-      <p>Catalog searches stay in this page’s memory and reset when you leave the catalog. No accounts, uploads, ads or analytics. Tools are not yet available.</p>
+      <p>Catalog searches stay in this page’s memory and reset when you leave the catalog. No accounts, uploads, ads or analytics.<span v-if="preview"> Tools are not yet available.</span></p>
       <p>The host receives page and asset requests, including your IP address, path and browser metadata. Your browser and operating system may keep their own records.</p>
       <h2>Local preferences</h2>
       <p>Current theme: {{ theme }}. Choosing Light or Dark saves only that choice in this browser’s local storage when available. System removes it and follows your device.</p>
