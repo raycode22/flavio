@@ -20,7 +20,7 @@ Sources: [catalog](docs/product/TOOL-CATALOG.md), [journeys](docs/product/USER-W
 - [ ] PRIV3: legacy theme restoration, denial and confirmed scoped clearing including offline resources and concurrent tabs.
 - [x] Failed route: retry, return to catalog and navigate elsewhere without losing current work.
 - [ ] OFF1: explicit preparation, interrupt/retry, verified inventory; reopen all direct routes, run and export offline.
-- [ ] OFF2: local valid manifest, icons and instructions with optional prompt and usable browser fallback.
+- [x] OFF2 implementation: local valid manifest, icons and instructions with optional prompt and usable browser fallback. Installed-device verification remains separate.
 - [ ] OFF3: quota, missing/corrupt entries, targeted repair, failed update retains working build; defer across tabs, activate and retire only after verification.
 
 ## Release verification
@@ -53,3 +53,5 @@ Per catalog and roadmap, these are not launch tasks. Track gates rather than shi
 - `922ef47`: existing `npm run verify` log confirms lint, 128 unit cases, strict types, production build and 34 Chromium journeys. Node 26.13.1/npm 11.20.0 differ from the required 26.15.1/12.2.3; not a locked release rehearsal. Firefox/WebKit binaries absent. Checked implementation boxes refer to automated coverage only.
 
 - Navigation recovery: `npm run verify` passed (128 unit, 35 Chromium). A failed lazy import keeps the mounted page and search usable; direct failures recover to the catalog. Retry uses a user-initiated fresh document because failed module imports can remain cached; a visible warning precedes it.
+
+- OFF1–3 baseline: `npm run verify` passed (128 unit, 38 Chromium), including explicit setup, closed-tab offline reopen of six direct routes, exact exports, empty filters, manifest parsing/icon decoding, eviction, corruption and targeted repair.
