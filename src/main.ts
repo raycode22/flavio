@@ -1,4 +1,4 @@
-import { createApp, nextTick } from 'vue'
+import { createApp, nextTick, ref } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import ToolCatalog from './ToolCatalog.vue'
@@ -38,6 +38,19 @@ function showError() {
 
 const app = createApp(App)
 app.config.errorHandler = showError
-router.onError(showError)
+const failedTool = ref('')
+router.onError((_error, to) => {
+  failedTool.value = tools.find(tool => tool.id === to.name)?.route ?? ''
+  if (!failedTool.value) showError()
+})
+router.afterEach((_to, _from, failure) => {
+  if (!failure) failedTool.value = ''
+})
+app.provide('failedTool', failedTool)
 app.use(router)
-void router.isReady().then(() => app.mount('#app')).catch(showError)
+void router.isReady().catch(async () => {
+  if (!failedTool.value) throw new Error('Initial navigation failed')
+  const path = failedTool.value
+  await router.replace('/')
+  failedTool.value = path
+}).then(() => app.mount('#app')).catch(showError)

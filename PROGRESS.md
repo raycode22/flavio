@@ -18,7 +18,7 @@ Sources: [catalog](docs/product/TOOL-CATALOG.md), [journeys](docs/product/USER-W
 - [x] DEV4 / WEB1: one secure v4 UUID per action; unsupported capability fails locally without a substitute.
 - [x] PRIV1–2 / ASSET1: inert content; only local static requests; no user data in URLs, logs, caches or storage, no automatic clipboard reads.
 - [ ] PRIV3: legacy theme restoration, denial and confirmed scoped clearing including offline resources and concurrent tabs.
-- [ ] Failed route: retry, return to catalog and navigate elsewhere without losing current work.
+- [x] Failed route: retry, return to catalog and navigate elsewhere without losing current work.
 - [ ] OFF1: explicit preparation, interrupt/retry, verified inventory; reopen all direct routes, run and export offline.
 - [ ] OFF2: local valid manifest, icons and instructions with optional prompt and usable browser fallback.
 - [ ] OFF3: quota, missing/corrupt entries, targeted repair, failed update retains working build; defer across tabs, activate and retire only after verification.
@@ -51,3 +51,5 @@ Per catalog and roadmap, these are not launch tasks. Track gates rather than shi
 ## Verified checkpoints
 
 - `922ef47`: existing `npm run verify` log confirms lint, 128 unit cases, strict types, production build and 34 Chromium journeys. Node 26.13.1/npm 11.20.0 differ from the required 26.15.1/12.2.3; not a locked release rehearsal. Firefox/WebKit binaries absent. Checked implementation boxes refer to automated coverage only.
+
+- Navigation recovery: `npm run verify` passed (128 unit, 35 Chromium). A failed lazy import keeps the mounted page and search usable; direct failures recover to the catalog. Retry uses a user-initiated fresh document because failed module imports can remain cached; a visible warning precedes it.

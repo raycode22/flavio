@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { inject, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { categories, type Category } from './catalog'
 import { changeTheme, notice, theme, type Theme } from './theme'
 
+const failedTool = inject('failedTool', ref(''))
 const route = useRoute()
 const router = useRouter()
 const open = ref(false)
@@ -71,6 +72,12 @@ function browse(name: Category) {
       </div>
     </aside>
     <main id="main" ref="main" tabindex="-1">
+      <p v-if="failedTool" role="alert" class="info">
+        This tool could not load. Check your connection or repair offline access in Privacy &amp; data.
+        Save any work before reloading.
+        <a :href="failedTool">Retry with a fresh page</a> or choose another tool.
+        <button @click="failedTool = ''">Dismiss</button>
+      </p>
       <RouterView v-slot="{ Component }">
         <component :is="Component" :key="route.path" v-bind="route.path === '/' ? { category, onResetCategory: resetCategory } : {}" />
       </RouterView>
