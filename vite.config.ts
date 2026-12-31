@@ -1,4 +1,7 @@
-import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import tailwind from '@tailwindcss/vite'
 import { defineConfig } from 'vitest/config'
@@ -12,6 +15,34 @@ export default defineConfig({
         type: 'asset', fileName: 'tailwind-license.txt',
         source: readFileSync('node_modules/tailwindcss/LICENSE', 'utf8'),
       })
+    },
+    async writeBundle({ dir }) {
+      if (!dir) throw new Error('Offline inventory requires a build directory')
+      // Load with Node after bundling so config loading never follows Vue lazy imports.
+      const { tools }: typeof import('./src/catalog') = await import(pathToFileURL(resolve('src/catalog.ts')).href)
+      type Entry = { url: string; revision: string; type: string }
+      const entries: Entry[] = []
+      const add = (url: string, file: string, type: string) => {
+        const bytes = readFileSync(file)
+        entries.push({ url, revision: createHash('sha256').update(bytes).digest('hex'), type })
+      }
+      add('/', join(dir, 'index.html'), 'text/html')
+      for (const fileName of readdirSync(join(dir, 'assets')).filter(name => !name.startsWith('ToolPreview-') && /\.(?:js|css)$/.test(name))) {
+        add(`/assets/${fileName}`, join(dir, 'assets', fileName), fileName.endsWith('.css') ? 'text/css' : 'javascript')
+      }
+      const publicResources = [
+        ['/flavio.svg', 'image/svg+xml'],
+        ['/icon-192.png', 'image/png'],
+        ['/icon-512.png', 'image/png'],
+        ['/manifest.webmanifest', 'application/manifest+json'],
+      ] as const
+      for (const [url, type] of publicResources) add(url, join(dir, url), type)
+      entries.sort((a, b) => a.url < b.url ? -1 : a.url > b.url ? 1 : 0)
+      const routes = ['/', '/privacy', ...tools.map(tool => tool.route)]
+      const inventory = JSON.stringify({ entries, routes })
+      const worker = readFileSync('src/distribution.js', 'utf8')
+      const version = createHash('sha256').update(inventory).update(worker).digest('hex').slice(0, 16)
+      writeFileSync(join(dir, 'sw.js'), `const build = ${inventory}, version = '${version}'\n${worker}`)
     },
     configurePreviewServer(server) {
       server.middlewares.use((req, _res, next) => {

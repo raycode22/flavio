@@ -1,6 +1,92 @@
-# Flavio development · Internal MVP tools, Base64 text and URL component
+# Flavio development · Text, JSON, Base64, URL component and UUID tools
 
-This [Phase 6E](../architecture/IMPLEMENTATION-ROADMAP.md) development preview supports local case conversion, text formatting, JSON formatting and validation, Base64 text conversion, URL component conversion and version 4 UUID generation. All six tools are available for review, not signed off. Follow the [UI/UX design specification](../product/UI-UX-DESIGN.md) for the category sidebar, responsive catalog, themes and [local mark](../../public/flavio.svg). The private package is `flavio`. Retain `civit:theme` solely for preference compatibility. App license, hosting and release remain separate decisions.
+This [Phase 7 review](../architecture/IMPLEMENTATION-ROADMAP.md) covers local case conversion, text formatting, JSON formatting and validation, Base64 text conversion, URL component conversion and version 4 UUID generation. All six tools are available for review, not signed off. Follow the [UI/UX design specification](../product/UI-UX-DESIGN.md) for the category sidebar, responsive catalog, themes and [local mark](../../public/flavio.svg). The private package is `flavio`. Retain `civit:theme` solely for preference compatibility. App license, hosting and release remain separate decisions.
+
+## Phase 7 review
+
+**2026-12-30 · `1e332c45cc18d3f64b3f69329d3e8b366376ce82` · Fedora 45 x64.** Independently checked the 31 single-file commits since `e015f54`. The [catalog](../../src/catalog.ts) exposes six Available routes, no Upcoming entries, two Text Tools and four Coding Tools. All tools is an aggregate, not an eighth category. Five empty filters have no routes or loaders.
+
+- **Reproduced:** isolated export of the checkpoint, Node 26.15.1/npm 12.2.3 from cache, `npm ci --offline --strict-peer-deps --ignore-scripts --no-audit --no-fund`, `npm ls --all` and lock-root dependency, devDependency and engine comparisons passed. `npm run verify` passed zero-warning lint, **128/128** unit tests, strict Vue typecheck, production build and **34/34** headless Chromium 161.0.8219.4 journeys. Both distribution notices were emitted. No new registry audit or legal clearance; the separate [npm CLI review](NPM-AUDIT.md) remains open.
+- **Prior evidence only:** [Phase 6E](#phase-6e-dev4) recorded Firefox 162.0.1 **34/34** and WebKit WPE 27.2 **34/34**. Those executables were absent for this rerun. Prior automated layout and axe samples are not manual acceptance, Safari or physical-device results.
+- **Privacy and navigation:** the production journeys exercised alias filtering, direct reloads, history, keyboard focus, inert markup, invalidation, downloads, clipboard doubles and scoped preference clearing. No input-related requests, automatic clipboard reads or persisted synthetic markers were observed in the sampled checks. Loading a view or the JSON compute worker can request local assets. These checks do not cover host logs, browser-managed retention, native prompts or future offline caches.
+
+### Distribution and responsiveness
+
+Node gzip per production asset, bytes (not wire transfer): **44,332** entry JS/CSS; **2,196** shared text JS/CSS on first tool; incremental view JS/CSS **946** TXT1, **614** TXT2, **1,295** DEV1, **1,511** DEV2, **1,262** DEV3, **715** DEV4. DEV1 also requests a **1,324** byte worker on run. **54,590** total JS/CSS includes an unrequested **395** byte Upcoming view. Entry and total match Phase 6E. No unrelated tool payload observed on discovery. Include transitive assets and the compute worker in the future offline inventory; an emitted chunk is not necessarily required.
+
+Chromium loopback, five fresh contexts, navigation start to Playwright observing a visible, enabled field (rounded ms): cold search **54–82**, median **56**; reload **33–40**, median **35**; direct TXT2 after those visits **32–43**, median **33** (warm shell). These are local probes, not network or device budgets.
+
+**PERF2 remains open.** A 1 MB short-line probe was stopped after 120 seconds without a completed case; no single-operation timing can be inferred. A smaller comparison used 100,000 ASCII bytes: repeat two spaces, `a b ` repeated `(25000 / n) − 1` times, one space and LF, for `n` lines. In each of three cycles set the source and dispatch input, wait one animation frame, click the default action, sample after one microtask and at the next frame, then reset. Rounded milliseconds:
+
+| Tool / lines | Input → next frame | Click → microtask | Click → next frame |
+| --- | ---: | ---: | ---: |
+| TXT1 / 100 | 16–17 | 1 | 16–17 |
+| TXT1 / 12,500 | 1,417–6,291 | 5–6 | 1,048–2,055 |
+| TXT2 / 100 | 16–17 | 1 | 16–17 |
+| TXT2 / 12,500 | 1,455–6,197 | 6–10 | 1,050–2,013 |
+
+Frame intervals include browser scheduling, not proof of paint time or a specific cause. In a separate four-cycle 100-line run, DEV2/DEV3 Encode took **2.6–5.4 / 0.7–1.6 ms** through the microtask only. Both previews stopped at 32,768 units. All four tools cleared on reset and issued no additional requests in that run.
+
+[TXT1](../../src/caseConverter.ts) and [TXT2](../../src/textFormatter.ts) use the [shared controls](../../src/TextTool.vue) without a preview bound. DEV1–3 bound previews, not all allocations: JSON caps each transfer but clones strings; Base64 and URL conversion hold expanded values synchronously. Profile source layout, result rendering and computation separately across devices, including peak/settled memory, responsiveness after reset and worker/URL cleanup. Test the existing [preview and full-export path](../../src/textTool.ts) for TXT1/2 before adding workers; a preview alone cannot fix source delays. DEV2/3 repeat direction controls and four views emit small radio styles. No demonstrated need for a framework, new dependency or bundler change.
+
+## Phase 8A · six-tool acceptance and responsiveness investigation
+
+**2026-12-30 · `1e332c45cc18d3f64b3f69329d3e8b366376ce82` · Fedora 45 x64.** This investigation changed no application source, tests, dependencies or build configuration. It separates source entry from transformation evidence where the browser exposed observable timings; it does not authorize an optimization, worker, offline or release change.
+
+### Commands and conditions
+
+- Node **26.15.1**, npm **12.2.3**, Vite 8.4.6, Vitest 5.1.2 and Playwright 1.66.1 were used from the existing installation. `npm run lint`, `npm test` and `npm run build` passed; the unit suite was **128/128**. The isolated production browser suite also passed as described below.
+- The checked-in Playwright run could not bind its already-used port `4173`. A temporary, untracked preview configuration on port `42861` ran the same production browser suite in Chromium **161.0.8219.4**: **34/34** passed. No checked-in configuration was changed.
+- Firefox **162.0.1** and WebKit **27.2** were not run in this investigation because their configured Playwright browser directories were absent. `/usr/bin/firefox` exists, but it is not the configured Playwright executable. Real Safari, Android and iOS devices were not tested.
+
+### Responsiveness evidence
+
+Fixtures were synthetic ASCII text: approximately **100,000 bytes over 100 lines** and **100,000 bytes over 12,500 lines**. The source was assigned programmatically and an input event dispatched; this is not physical keyboard typing or a native paste. Timings are rounded observations from Chromium and include browser scheduling:
+
+| Tool / fixture | Source update → next observed frame | Action → microtask | Action → next observed frame |
+| --- | ---: | ---: | ---: |
+| TXT1 / 100 lines | 16–17 ms | ~1 ms | 16–17 ms |
+| TXT1 / 12,500 lines | 1,417–6,291 ms | 5–6 ms | 1,048–2,055 ms |
+| TXT2 / 100 lines | 16–17 ms | ~1 ms | 16–17 ms |
+| TXT2 / 12,500 lines | 1,455–6,197 ms | 6–10 ms | 1,050–2,013 ms |
+
+Input listener execution itself was approximately **0–0.2 ms**. TXT2 action listeners were approximately **0.9–3.9 ms**; TXT1 action listeners were approximately **0–0.1 ms**. DEV2/DEV3 Encode through the microtask took **2.6–5.4 ms / 0.7–1.6 ms** in a separate 100-line run. Their previews stopped at 32,768 units. These observations do not establish paint completion or a single JavaScript root cause.
+
+A native-textarea isolation probe compared the application with a bare textarea. For the 100,000-byte, 12,500-line assignment, the application assignment was about **8 ms**, the first observed frame about **9.8 ms**, and the second observed frame about **2.06 s**; the bare textarea assignment was about **10.1 ms** and its second observed frame about **1.95 s**. This indicates that deferred textarea/layout/paint work is a substantial hypothesis, but does not prove causation. Incremental 1,000-character programmatic replacements produced increasing event/frame delays and long tasks, with observed examples near **6.3 s, 7.1 s and 8.0 s**. The experiment was not physical typing and can include deferred browser work.
+
+Transformation, preview, result rendering and export preparation were not fully separable with the existing instrumentation. The action-to-microtask values are the available synchronous-processing proxy; the longer action-to-frame values include rendering and browser scheduling. No production change was made, so there is no before/after improvement claim. Repeated-operation heap, DOM, layout, style and task deltas were noisy (+925,948 / +927,740 used-heap bytes for TXT1/TXT2, +30 layout and style entries each, and −87,165 / −74,665 nodes); they were not controlled for garbage collection and do not establish a leak.
+
+### Production resource inventory
+
+The production build emitted **106,050 raw entry JS bytes** and **11,891 raw entry CSS bytes**. Raw lazy resources were: TXT1 **1,372** JS bytes, TXT2 **966**, DEV1 **2,114**, DEV2 **2,636**, DEV3 **2,033**, DEV4 **1,219**, shared text-tool JS/CSS **3,911 / 526**, and the DEV1 JSON worker **2,812**. Four tool CSS files were **192 bytes** each with distinct scoped hashes and identical rule structure. `ToolPreview` emitted at **538 bytes** but was not observed on the six direct tool routes. No service worker, manifest, fonts, external processing resource or remote dependency was observed in this inventory. DEV1 requested its worker only after an explicit formatting action. Absence of external requests is not offline-readiness evidence; transitive resources, headers, cache policy and offline restart remain unverified.
+
+Direct route requests contained only the shell, local SVG, shared resources, the selected tool chunk and route CSS; no unrelated tool implementation was observed. The SVG appeared twice in request logs, likely from logo/favicon use, but duplicate transfer was not independently proven. Input-related network requests, automatic clipboard reads and persistence were not observed in the sampled browser journeys.
+
+### Recovery and acceptance preparation
+
+Aborting the TXT1 lazy JavaScript request produced two `net::ERR_FAILED` requests. The global Vue/router fallback displayed one accessible **Reload the catalog** link; activating it returned to `/`, remounted the catalog and restored discovery. This verifies a reload recovery path only. Same-route retry, in-memory input preservation, Back/Forward after a failed chunk, entry-resource failure and native browser download/clipboard recovery remain unverified. Existing automated checks cover simulated clipboard denial, failed downloads, invalidation, reset, JSON cancellation/stale replies, worker startup failure, privacy markers, navigation and reload.
+
+The six-tool release gate remains open. Automated Chromium evidence is useful for regression detection, but it does not replace manual visual review, browser zoom, keyboard and focus review on supported devices, screen-reader testing, native clipboard permissions, actual download behavior, real Safari, physical Android/iOS, offline/PWA resource verification, hosting/deployment, rollback/recovery rehearsal or dependency/licensing disposition. The detailed repeatable matrix is in [acceptance criteria](../product/ACCEPTANCE-CRITERIA.md#phase-8a-six-tool-acceptance-preparation). No public-release, WCAG 2.2 AA, offline-readiness or performance-improvement claim is made.
+
+## Phase 8B · TXT1/TXT2 responsiveness remediation
+
+**2026-12-30 · `1e332c45cc18d3f64b3f69329d3e8b366376ce82` · Fedora 45 x64.** This remediation pass changed no application source, tests, dependencies or build configuration. It reproduced the Phase 8A workload, separated observable handler work from frame delays, and evaluated style and layout variants. No behavior-preserving production correction was supported by the evidence, so no speculative CSS, worker, scheduler, input limit or truncation was added.
+
+### Reproduction and probes
+
+- Environment: Node **26.15.1**, npm **12.2.3**, Vite **8.4.6**, Playwright **1.66.1**, Chromium **161.0.8219.4**, Fedora **45** x64, Ryzen 5 PRO 4650G, 12 logical CPUs. Firefox and WebKit executables remained unavailable.
+- Workload: synthetic ASCII `  a b  \\n` repeated **12,500** times, approximately **100,000 bytes** and **300,048 UTF-16 units**. The primary test assigned `textarea.value`, dispatched `input`, clicked the default action and sampled microtask and animation-frame boundaries across repeated runs. This is not physical typing or native paste.
+- The existing source update listener remained approximately **0–0.2 ms**; action-to-microtask remained approximately **5–10 ms**. The delayed interval remained in later frames: roughly **1.4–6.3 s** after source update and **1.0–2.1 s** after action. Smaller 100-line input remained about one frame (**16–17 ms**).
+- Chrome tracing attributed the long interval primarily to `WebFrameWidgetImpl::UpdateLifecycle`, `LocalFrameView::UpdateStyleAndLayout`, `Document::recalcStyle` and `UpdateLayoutTree`. A bare-textarea comparison showed a similar later-frame delay (about **1.95 s** versus **2.06 s** in the application). This supports browser-native textarea style/layout/paint as the leading hypothesis; it does not prove that hypothesis or establish that Vue or transformation code is responsible.
+- Style probes covering containment, fixed sizing, overflow, whitespace, text rendering, font kerning, color, display and placeholder state did not produce a reliable improvement. Making the source textarea read-only reduced one programmatic layout sample to roughly **80–100 ms**, but also prevents normal editing and is therefore not a valid remediation. Native Playwright insertion of the full fixture itself remained impractically slow. These probes do not justify a production change.
+
+### Result and regression assessment
+
+The action-to-microtask measurements are the available synchronous transformation/preview proxy; result rendering, layout and paint remain coupled to browser scheduling in this harness. No before/after remediation delta exists because no production change was made. Existing behavior remains unchanged: TXT1 Unicode casing and whitespace preservation; TXT2 edge trimming, blank-line/order preservation and LF normalization; invalidation, selectable results, clipboard fallback, UTF-8 download and reset; and DEV1–DEV4 routes were not modified. The Phase 8A automated baseline remains the applicable verification evidence: lint, **128/128** unit tests, production build and **34/34** Chromium journeys passed. No new dependency or bundle change occurred.
+
+### Disposition and next investigation
+
+Phase 8B does **not** establish that the responsiveness issue is fixed. The release/performance gate remains open. The next useful investigation is a reference-device comparison using physical typing and native paste, browser performance traces with paint and compositor categories, and controlled contenteditable/non-textarea or virtualization experiments that preserve selection, whitespace, accessibility and full export semantics. Only a repeatable improvement in the affected interaction should lead to a production change. Do not add a worker or arbitrary input limit until CPU work, rather than browser-native rendering, is demonstrated as the bottleneck.
 
 ## Reproduce
 
@@ -66,6 +152,14 @@ Total distribution **116089 bytes**, including notices. JS + CSS **40917 bytes g
 One unthrottled Chromium process, five fresh contexts, one navigation then reload per context on loopback Vite preview, no interception during timing. At document start observe DOM additions, mark performance time when the search input is enabled and has layout, then verify filtering after load. Sum navigation and resource transferSize at load (browser-reported, includes estimated overhead; not packet capture). Timings in trial order: cold 47.1, 40.7, 41.8, 40.3, 45.3 ms; reload 18.6, 16, 17.5, 16.8, 15.8 ms. This is a local shell baseline, not a performance guarantee or first-tool measurement.
 
 Pending at that baseline: actual host headers/fallback, physical mobile and other browsers, manual 200% zoom, contrast and assistive-technology review, tool readiness, resource budgets, offline preparation and update recovery. See [acceptance gates](../product/ACCEPTANCE-CRITERIA.md). No release or later phase is authorized.
+
+## Phase 8C · offline preparation and PWA foundation
+
+**2026-12-31 UTC · Fedora 45 x64 · Node 26.15.1/npm 12.2.3.** Implemented a lightweight, build-generated service worker and local manifest without adding a runtime dependency. Ordinary startup remains unregistered; preparation is deliberate from Privacy & data. The finalized build inventory contains **21 verified local resources**: one canonical HTML shell, all emitted JS/CSS chunks, the JSON compute worker, the local mark, two PNG installation icons and the manifest. Revisions are SHA-256 hashes of the generated output bytes. The worker validates status, same-origin basic responses, MIME, readable bytes and revisions before caching; failed installation removes only its candidate cache. Recognized document routes map to the canonical shell, while arbitrary URLs and query strings are not cache fallbacks.
+
+The generated worker is **5,565 raw bytes**; manifest **469 bytes**; icons **13,796 / 53,840 bytes** (192×192 and 512×512); deduplicated precache payload **210,203 raw bytes**. A Chromium 161.0.8219.4 smoke test prepared the cache and reported **21/21 resources verified**, closed the page, disabled networking, reopened `/`, `/privacy` and all six direct tool routes, and converted `héllo` to `HÉLLO` offline. A second cold offline page confirmed control by the service worker. The six-tool browser suite remained **34/34** after the change; Vitest remained **128/128**; lint, strict typecheck and production build passed.
+
+The implementation does not claim update, quota-denial, eviction, interrupted-update, multiple-tab, standalone-installation, real Safari, Firefox, WebKit, physical Android/iOS or assistive-technology evidence. The available Playwright configuration had Chromium only; configured Firefox and WebKit executables were absent. `PERF2` remains open. Offline readiness still requires manual acceptance of failure/recovery and installation gates on the supported release matrix.
 
 ## Phase 3.1 verification
 
@@ -186,7 +280,7 @@ The [Base64 view](../../src/Base64Text.vue) loads independently at `/tools/base6
 
 ## Sidebar category expansion
 
-The [typed catalog](../../src/catalog.ts) defines ordered labels separately from tool availability. All tools remains the aggregate filter, not a tool category. Category totals count visible records, including the two Upcoming information cards in Coding Tools. Searches match displayed category labels and retain the existing “developer” keyword. Empty categories have no records, imports or routes. This change does not advance the roadmap beyond DEV2.
+The [typed catalog](../../src/catalog.ts) defines ordered labels separately from tool availability. All tools remains the aggregate filter, not a tool category. Category totals count visible records. At the DEV2 checkpoint of this insert, Coding Tools included two Upcoming cards; DEV3 and DEV4 have since replaced both with working tools. Searches match displayed category labels and retain the existing “developer” keyword. Empty categories have no records, imports or routes.
 
 ### Checks · 2026-12-30
 

@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { removeOfflineData } from './offline'
 
 const key = 'civit:theme'
 const dark = window.matchMedia('(prefers-color-scheme: dark)')
@@ -42,12 +43,16 @@ export function changeTheme(value: Theme) {
 
 export function clearData(all: boolean) {
   const action = all ? 'Clear all Flavio data' : 'Reset preferences'
-  if (!window.confirm(`${action}? This removes the saved theme and restores System. No other data is stored by Flavio.`)) return
+  const detail = all
+    ? ' This also removes Flavio offline resources, if prepared.'
+    : ''
+  if (!window.confirm(`${action}? This removes the saved theme and restores System.${detail}`)) return
   apply('system')
   try {
     localStorage.removeItem(key)
     notice.value = localStorage.getItem(key) === null ? 'Saved theme cleared.' : 'Could not verify removal.'
   } catch {
-    notice.value = 'System theme applied in this tab. Could not clear saved data.'
+    notice.value = 'System theme applied in this tab. Could not clear saved theme.'
   }
+  if (all) void removeOfflineData()
 }

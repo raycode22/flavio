@@ -4,6 +4,35 @@ The tables define required checks. Phase notes link to evidence for the builds t
 
 **Methods:** F = functional fixture; B = browser compatibility; P = performance/resource measurement; S = security, privacy or data-integrity check; M = manual verification, including assistive technology. Record build, OS, browser/version, device, input fixture, steps, expected and actual outcome, and evidence. Use synthetic inputs only. Record unsupported cases and their visible fallback. Phase 2 must define supported versions, representative devices and workload budgets before release evaluation.
 
+## Phase 8A · six-tool acceptance preparation
+
+This matrix separates automated evidence from manual release gates. A checked automated row records evidence available on **2026-12-30**; it does not imply real Safari, physical-device, screen-reader, visual, or offline verification.
+
+| Area | Repeatable check | Current evidence | Release gate |
+| --- | --- | --- | --- |
+| Tool discovery and routing | Run `npm test`; run the browser suite on a clean production preview; visit all six routes and use Back/Forward | **Automated: pass** — unit **128/128**, isolated Chromium suite **34/34** | Re-run on supported browser matrix |
+| Visual layout and responsive states | Review each six-tool route at default size, narrow viewport, and representative long content | **Manual: outstanding** | Required before public release |
+| Browser zoom | Review 200% and intermediate zoom levels; confirm no clipped controls or lost focus | **Manual: outstanding** | Required before public release |
+| Keyboard and focus | Navigate shell, source, actions, result, clipboard, download and reset without a pointer; record focus after errors and reset | **Automated coverage exists; manual: outstanding** | Required before public release |
+| Screen reader | Test labels, descriptions, status/error announcements, result association and route changes with a supported screen reader | **Manual: outstanding** | Required before public release; no WCAG claim yet |
+| Native clipboard permissions | Exercise allow, deny and unavailable clipboard states in Chromium, Firefox, WebKit/real Safari where available; confirm manual-selection fallback | **Simulated denial: automated pass; native permissions: outstanding** | Required before public release |
+| Downloads | Trigger each documented download in Chromium, Firefox, WebKit/real Safari and on physical mobile devices; verify UTF-8 bytes and filename | **Simulated download failures: automated coverage; native downloads: outstanding** | Required before public release |
+| Browser compatibility | Run the same suite in Chromium, Firefox and WebKit; record versions and failures | **Chromium pass; Firefox/WebKit unavailable in this environment** | Required before public release |
+| Physical devices | Repeat core flows on current Android and iOS devices, including touch, keyboard/virtual keyboard, rotation and downloads | **Manual: outstanding** | Required before public release |
+| Real Safari | Repeat routing, focus, clipboard, download, zoom and long-input checks in current macOS/iOS Safari | **Manual: outstanding** | Required before public release |
+| Privacy | Inspect browser network logs during source entry/actions; search code for persistence and clipboard reads | **Automated/static sampled checks pass; no input-related requests or automatic reads observed** | Re-run in release candidate |
+| Offline/PWA | Verify manifest/service worker/cache inventory, cold reload without network, navigation and refresh recovery | **Not established; no service worker or manifest observed** | Blocks offline claim and any offline release scope |
+| Hosting and recovery | Deploy the built artifact to the intended host; rehearse failed lazy chunk, refresh, same-route retry, Back/Forward, rollback and recovery | **Lazy-chunk reload fallback reproduced; remaining host/recovery checks outstanding** | Required before public release |
+| Dependencies and licensing | Review lockfile, production dependency tree and applicable licenses for the release artifact | **Dependency inventory run; formal license review outstanding** | Required before public release |
+
+The minimum evidence to close the public-release gate is a recorded manual pass for visual/zoom/keyboard/screen reader, native clipboard and downloads, current Firefox/WebKit or real Safari, physical Android/iOS, intended hosting and rollback/recovery. Offline/PWA checks are a separate blocker only if offline support is included in the release scope.
+
+## Phase 8B · TXT1/TXT2 responsiveness remediation
+
+The remediation investigation was completed on **2026-12-30** against the existing checkpoint. It changed no application source, tests, dependencies or build configuration. Synthetic 100 kB / 12,500-line source updates reproduced approximately **1.4–6.3 s** later-frame delays, while source listeners remained approximately **0–0.2 ms** and action-to-microtask work approximately **5–10 ms**. A bare-textarea comparison and Chromium traces pointed toward deferred native textarea style/layout/paint, but did not prove a root cause. Containment, sizing, overflow, text-rendering and related style probes did not produce a reliable improvement. Read-only behavior improved one sample but is not an acceptable editing experience.
+
+Therefore **PERF2 remains open**. No worker, scheduler, arbitrary input limit, truncation or production CSS change was introduced. Closure requires repeatable physical typing and native-paste measurements on agreed reference devices, traces that separate CPU work from rendering, and a behavior-preserving improvement if a production bottleneck is demonstrated. Existing functional evidence for TXT1/TXT2 and DEV1–DEV4 remains valid; no remediation regression claim is made beyond the existing automated baseline.
+
 For UI1–2 use the [design review checklist](UI-UX-DESIGN.md#review-before-extending). In the preview, combine a category with an unmatched query, clear both in one action and verify focus returns to search. Resize with a category selected; selection must remain perceivable without color. With reduced motion the card arrow must remain stationary. Preview checks do not substitute for working-tool journeys.
 
 **Phase 4 · UX1 preview:** Exercise the search, category and recovery cases below against upcoming metadata. Category changes retain the query. Leaving the catalog discards both filters; Back returns to an unfiltered catalog and Forward restores the selected destination. Verify each preview identifies itself as Upcoming and has no processing controls. Search must not issue requests; the first preview loads only its shared view. [Recorded results](../development/DEVELOPMENT.md#phase-4-discovery) cover these checks, not the MVP working-tool or manual gates.

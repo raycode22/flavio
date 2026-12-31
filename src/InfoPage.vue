@@ -1,5 +1,20 @@
 <script setup lang="ts">
+import {
+  inspectOffline,
+  updateAvailable,
+  installAvailable,
+  offlineMissing,
+  offlineNotice,
+  offlineProgress,
+  offlineState,
+  offlineTotal,
+  prepareOffline,
+  requestInstall,
+  storageEstimate,
+} from './offline'
+import { onMounted } from 'vue'
 import { clearData, theme } from './theme'
+onMounted(inspectOffline)
 </script>
 
 <template>
@@ -11,11 +26,24 @@ import { clearData, theme } from './theme'
       <p>The host receives page and asset requests, including your IP address, path and browser metadata. Your browser and operating system may keep their own records.</p>
       <h2>Local preferences</h2>
       <p>Current theme: {{ theme }}. Choosing Light or Dark saves only that choice in this browser’s local storage when available. System removes it and follows your device.</p>
-      <p>Both actions below currently remove only the theme. They do not erase browser history, HTTP cache, downloads, clipboard or host logs. Offline access is not available.</p>
+      <p>The preference action removes only the theme. The full clearing action also removes Flavio’s prepared offline resources when available. Neither action erases browser history, HTTP cache, downloads, clipboard or host logs.</p>
       <div class="flex flex-wrap gap-3">
         <button @click="clearData(false)">Reset preferences</button>
         <button @click="clearData(true)">Clear all Flavio data</button>
       </div>
+      <h2>Offline access</h2>
+      <p>Prepare online to download the app and all six tools, not your inputs or results. Browser storage can be evicted. Reconnect to repair it. Clearing removes offline access; save your work before closing tabs.</p>
+      <div class="flex flex-wrap gap-3">
+        <button v-if="offlineState !== 'unavailable'" :disabled="offlineState === 'preparing'" @click="prepareOffline">{{ offlineState === 'ready' ? 'Check for updates' : 'Prepare offline access' }}</button>
+      </div>
+      <p aria-live="polite">Offline status: {{ offlineState }}<template v-if="offlineTotal"> ({{ offlineProgress }}/{{ offlineTotal }} resources verified)</template>.</p>
+      <p v-if="updateAvailable" aria-live="polite">Update available. Keep working or save your results, close all Flavio tabs and windows, then reopen to use the update.</p>
+      <p v-if="offlineMissing.length">Missing or changed resources: {{ offlineMissing.join(', ') }}. Prepare again online.</p>
+      <p v-if="storageEstimate">{{ storageEstimate }}</p>
+      <p v-if="offlineNotice" aria-live="polite">{{ offlineNotice }}</p>
+      <h2>Optional installation</h2>
+      <p>Use Install app in your browser menu or Share → Add to Home Screen on iPhone or iPad, if offered. You can keep using this browser. Installation alone does not prepare offline access.</p>
+      <button v-if="installAvailable" @click="requestInstall">Install Flavio</button>
     </template>
     <template v-else>
       <h1>Page not found</h1>
