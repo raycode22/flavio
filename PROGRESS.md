@@ -1,0 +1,53 @@
+STATUS: IN_PROGRESS
+
+# Flavio delivery ledger
+
+Scope: [index](INDEX.md), [requirements](docs/product/PRODUCT-REQUIREMENTS.md), [decisions](docs/product/PRODUCT-DECISIONS.md) and [roadmap](docs/architecture/IMPLEMENTATION-ROADMAP.md). Each ID below incorporates its full [acceptance fixture and methods](docs/product/ACCEPTANCE-CRITERIA.md). Implementation checks and release evidence are separate; a passing automated check is not manual approval.
+
+## Six-tool implementation
+
+Sources: [catalog](docs/product/TOOL-CATALOG.md), [journeys](docs/product/USER-WORKFLOWS.md), [design](docs/product/UI-UX-DESIGN.md), [architecture](docs/architecture/ARCHITECTURE.md).
+
+- [x] UX1: local trimmed keyword search, seven filters, empty/reset states, direct links, reload and history.
+- [x] UX2–4: labeled local operation, stale invalidation, recoverable errors, selection after denied copy, exact UTF-8 export, reset and fresh visits.
+- [x] TXT1: Unicode upper/lower, significant whitespace and punctuation, reject blank.
+- [x] TXT2: trim horizontal edges per line, retain internal spaces and blank lines, normalize LF, valid empty output.
+- [x] DEV1: validate, indent and compact exact JSON tokens including duplicate keys and large numbers; cancel and retry.
+- [x] DEV2: strict canonical Base64 and UTF-8, preserve BOM and whitespace; reject malformed data.
+- [x] DEV3: strict component escaping and one decode, literal plus, Unicode and malformed escapes.
+- [x] DEV4 / WEB1: one secure v4 UUID per action; unsupported capability fails locally without a substitute.
+- [x] PRIV1–2 / ASSET1: inert content; only local static requests; no user data in URLs, logs, caches or storage, no automatic clipboard reads.
+- [ ] PRIV3: legacy theme restoration, denial and confirmed scoped clearing including offline resources and concurrent tabs.
+- [ ] Failed route: retry, return to catalog and navigate elsewhere without losing current work.
+- [ ] OFF1: explicit preparation, interrupt/retry, verified inventory; reopen all direct routes, run and export offline.
+- [ ] OFF2: local valid manifest, icons and instructions with optional prompt and usable browser fallback.
+- [ ] OFF3: quota, missing/corrupt entries, targeted repair, failed update retains working build; defer across tabs, activate and retire only after verification.
+
+## Release verification
+
+Sources: [development](docs/development/DEVELOPMENT.md), [README](README.md), [technical validation](docs/architecture/TECHNICAL-VALIDATION.md), [dependency review](docs/architecture/DEPENDENCY-AND-LICENSE-REVIEW.md), [tooling review](docs/development/NPM-AUDIT.md) and roadmap public release blockers.
+
+- [x] Recheck lint, unit, strict types, build and production browser suite; record environment and differences from locked baseline.
+- [ ] PERF1: cold/warm transfer, usable search/tool, lazy isolation, offline bytes, storage and timing.
+- [ ] PERF2 / JOB1: repeated large input, long tasks, memory, cancellation, reset and cleanup; responsive controls under approved budgets. Open: short-line stalls.
+- [ ] UI1–2 / UX1–4 / WEB1: keyboard, focus, announcements, WCAG 2.2 AA, motion, contrast, themes, 320 px, 200% zoom, touch, real permissions and reopened downloads across approved browsers, real Safari and physical Android/iOS.
+- [ ] OFF1–3 manual: installed icon, standalone offline restart, recovery and updates on supported devices.
+- [ ] Reconcile lock, runtime notices, assets and tooling advisory disposition; confirm distribution license and branding rights.
+- [ ] Authorized staging: HTTPS, CSP, MIME, direct links, missing assets, revalidation, mixed versions, rollback, privacy and full matrix; owner publication approval.
+
+## Conditional and unselected scope
+
+Per catalog and roadmap, these are not launch tasks. Track gates rather than ship speculative tools.
+
+- [ ] If triggered: JOB1 queued removal and abandonment, FILE1–2 picker/drop, original preservation, decoded-cost warnings and cancellation; ENG1 optional codec cache and recovery; EXT1 per-transfer consent.
+- [ ] After selection: SAVE1 pins/opt-in history; BATCH1 bounded retries; FLOW1 confirmed compatible handoff; DESK1 restricted native parity.
+- [ ] After selection: CODE1 independent QR scan, SEC1 digest comparison, MATH1 round-trip units, IMG1 resize fidelity, PDF1 ordered pages, AUD1 clip tolerance, VID1 oriented frame, CODE2 inert barcode read, ART1 gradient endpoints.
+
+## Assumptions and conflicts
+
+- The mission authorizes work on committed requirements, not product expansion. Phase 8C code at `922ef47` supersedes the earlier online-only README and missing-worker observations. Historical evidence stays historical. No release, push or owner decisions implied.
+- Preserve existing dependencies and local work. Only isolated browser profiles with synthetic fixtures are used for destructive clearing tests.
+
+## Verified checkpoints
+
+- `922ef47`: existing `npm run verify` log confirms lint, 128 unit cases, strict types, production build and 34 Chromium journeys. Node 26.13.1/npm 11.20.0 differ from the required 26.15.1/12.2.3; not a locked release rehearsal. Firefox/WebKit binaries absent. Checked implementation boxes refer to automated coverage only.
