@@ -19,9 +19,10 @@ Sources: [catalog](docs/product/TOOL-CATALOG.md), [journeys](docs/product/USER-W
 - [x] PRIV1–2 / ASSET1: inert content; only local static requests; no user data in URLs, logs, caches or storage, no automatic clipboard reads.
 - [ ] PRIV3: legacy theme restoration, denial and confirmed scoped clearing including offline resources and concurrent tabs.
 - [x] Failed route: retry, return to catalog and navigate elsewhere without losing current work.
-- [ ] OFF1: explicit preparation, interrupt/retry, verified inventory; reopen all direct routes, run and export offline.
+- [x] OFF1 automated: explicit preparation, interrupt/retry, verified inventory; reopen all direct routes, run and export offline.
 - [x] OFF2 implementation: local valid manifest, icons and instructions with optional prompt and usable browser fallback. Installed-device verification remains separate.
-- [ ] OFF3: quota, missing/corrupt entries, targeted repair, failed update retains working build; defer across tabs, activate and retire only after verification.
+- [x] OFF3 Chromium: quota, missing/corrupt entries, targeted repair, failed update retains working build; defer across tabs, activate and retire only after verification.
+- [ ] OFF3 transition: handle damage after staging but before activation without stranding a cached prior build.
 
 ## Release verification
 
@@ -55,3 +56,5 @@ Per catalog and roadmap, these are not launch tasks. Track gates rather than shi
 - Navigation recovery: `npm run verify` passed (128 unit, 35 Chromium). A failed lazy import keeps the mounted page and search usable; direct failures recover to the catalog. Retry uses a user-initiated fresh document because failed module imports can remain cached; a visible warning precedes it.
 
 - OFF1–3 baseline: `npm run verify` passed (128 unit, 38 Chromium), including explicit setup, closed-tab offline reopen of six direct routes, exact exports, empty filters, manifest parsing/icon decoding, eviction, corruption and targeted repair.
+
+- Update lifecycle: `npm run test:e2e -- tests/update.spec.ts --workers=1` (3/3) and `npm run verify` (128 unit, 41 Chromium). Loopback fixture changed shell and revision, injected 503 or simulated Cache.put quota rejection, observed retry, prior offline reload, two-tab deferral and offline activation with retirement. Not physical storage pressure.
