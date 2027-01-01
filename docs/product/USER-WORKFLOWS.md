@@ -8,6 +8,8 @@ Read with the [tool catalog](TOOL-CATALOG.md) and [verification cases](ACCEPTANC
 
 “No tools available yet” means the category is empty, not that the search failed. Switch categories to keep the query, or choose **Clear search and filters** to return to All tools and focus search. To change case as a separate task, copy the result deliberately before leaving and paste it into the case converter. Browser Back returns to navigation, not a stored note. A direct tool link contains no note or query content.
 
+If **Opening Flavio…** remains on screen, check connectivity, enable JavaScript if needed and choose **retry this page** to reopen the same address or **return to the catalog**. If even the HTML could not load, reconnect and use the browser’s reload control.
+
 ## 2. Correct JSON without losing information · MVP
 
 **Covers DEV1, UX4, PRIV1, PRIV2, PERF2, JOB1.** Choose **Coding Tools** → **JSON Formatter and Validator** or open `/tools/json-formatter`. Paste a value containing a large integer and a missing delimiter. Choose **Format and validate**. Use the reported line and column to correct the preserved source, then rerun and inspect the number in Pretty mode. Switching to **Compact** or editing the source clears the old result. Run again before copying or downloading the full valid `.json` result, even when the preview is partial.

@@ -344,6 +344,16 @@ test('Back and Forward restore destinations without restoring catalog filters', 
   await expect(page.getByRole('main')).toBeFocused()
 })
 
+test('a missing entry script leaves a keyboard retry for the original tool', async ({ page }) => {
+  await page.route('**/assets/index-*.js', route => route.abort(), { times: 1 })
+  await page.goto('/tools/base64')
+  await expect(page.getByRole('link', { name: 'return to the catalog' })).toHaveAttribute('href', '/')
+  await page.getByRole('link', { name: 'retry this page' }).press('Enter')
+  await expect(page).toHaveURL('/tools/base64')
+  await expect(page.locator('#source')).toBeEditable()
+  await expect(page.getByRole('link', { name: 'retry this page' })).toHaveCount(0)
+})
+
 test('failed lazy navigation preserves search and offers fresh retry or another tool', async ({ page }) => {
   await page.route('**/assets/CaseConverter-*.js', route => route.abort())
   await page.goto('/')
