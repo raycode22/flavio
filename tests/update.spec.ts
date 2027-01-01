@@ -142,6 +142,7 @@ test('failed update keeps a usable release; successful update waits for the last
     host.fault = ''
     await page.getByRole('button', { name: 'Check for updates' }).click()
     await expect(page.getByText(/Update available/)).toBeVisible()
+    await expect(editor.getByText(/Update available/)).toBeVisible()
     const staged = await page.evaluate(() => caches.keys())
     expect(staged).toHaveLength(2)
     await page.close()

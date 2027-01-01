@@ -30,6 +30,10 @@ For a change, follow the requirement or tool ID to its acceptance check. Update 
 
 [Discovery evidence](docs/development/DEVELOPMENT.md#phase-4-discovery) · Local search, categories, recovery and lazy information routes were verified with six Upcoming entries before TXT1. The [expanded sidebar](docs/product/TOOL-CATALOG.md#sidebar-categories) now has two populated and five empty categories. See [verification](docs/development/DEVELOPMENT.md#sidebar-category-expansion).
 
+## Phase 8C · Current development preview
+
+[Delivery ledger](PROGRESS.md) · [Offline setup and verification](docs/development/DEVELOPMENT.md#phase-8c--offline-distribution) · [Release blockers](docs/architecture/IMPLEMENTATION-ROADMAP.md#public-release-blockers). The earlier phase reports below describe their checkpoints, not the current distribution.
+
 ## Phase 7 · Post-MVP review
 
 **Six working tools, not a release sign-off.** The internal MVP scope is [Case converter](docs/development/DEVELOPMENT.md#phase-5-txt1), [Text formatter](docs/development/DEVELOPMENT.md#phase-6a-txt2) and [JSON Formatter and Validator](docs/development/DEVELOPMENT.md#phase-6b-dev1). The three additional public-scope tools are also implemented: [Base64 text](docs/development/DEVELOPMENT.md#phase-6c-dev2), [URL component](docs/development/DEVELOPMENT.md#phase-6d-dev3) and [UUID generator](docs/development/DEVELOPMENT.md#phase-6e-dev4).

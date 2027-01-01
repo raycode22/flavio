@@ -1,6 +1,6 @@
 # Flavio · Development preview
 
-Flavio is a local-first browser utility suite. All six tools are available in this **online development preview**:
+Flavio is a local-first browser utility suite. All six tools are available in this **development preview**:
 
 | Category | Tools and example searches |
 | --- | --- |
@@ -9,7 +9,9 @@ Flavio is a local-first browser utility suite. All six tools are available in th
 
 The other five [sidebar categories](docs/product/TOOL-CATALOG.md#sidebar-categories) have no tools yet. **All tools** clears the category filter. UUID generation requires a secure context and `crypto.randomUUID()`.
 
-Search and processing run in your browser, without accounts, uploads or external asset services. The host still receives page and asset requests. Only an explicit light/dark preference is saved by the app. Copy or download your result before leaving the tool (UTF-8 `.txt`, or `.json` for JSON). Manual acceptance, offline preparation, installation support and [release review](docs/architecture/IMPLEMENTATION-ROADMAP.md#public-release-blockers) remain open.
+Search and processing run in your browser, without accounts, uploads or external asset services. The host still receives page and asset requests. Copy or download your result before leaving the tool (UTF-8 `.txt`, or `.json` for JSON). Flavio saves an explicit light/dark preference and, on request, static app resources, not inputs or results.
+
+In a production build on HTTPS or localhost, open **Privacy & data → Prepare offline access** while online. Wait for **Offline status: ready** before disconnecting. Browser connectivity and installation are separate from readiness. Use the browser’s install option if available, or continue in a tab. Reconnect and prepare again after eviction or clearing. For an available update, save results in every window, close all Flavio tabs and windows, then reopen. Manual device acceptance and [release review](docs/architecture/IMPLEMENTATION-ROADMAP.md#public-release-blockers) remain open.
 
 Use Node 26.15.1 LTS and npm 12.2.3. See the [development guide](docs/development/DEVELOPMENT.md) for prerequisites, toolchain advisories and results.
 

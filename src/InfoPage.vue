@@ -2,7 +2,7 @@
 import {
   clearing,
   inspectOffline,
-  updateAvailable,
+  online,
   installAvailable,
   offlineMissing,
   offlineNotice,
@@ -37,8 +37,8 @@ onMounted(inspectOffline)
       <div class="flex flex-wrap gap-3">
         <button v-if="offlineState !== 'unavailable'" :disabled="clearing || offlineState === 'preparing'" @click="prepareOffline">{{ offlineState === 'ready' ? 'Check for updates' : 'Prepare offline access' }}</button>
       </div>
+      <p aria-live="polite">Browser reports: {{ online ? 'online' : 'offline' }}.</p>
       <p aria-live="polite">Offline status: {{ offlineState }}<template v-if="offlineTotal"> ({{ offlineProgress }}/{{ offlineTotal }} resources verified)</template>.</p>
-      <p v-if="updateAvailable" aria-live="polite">Update available. Keep working or save your results, close all Flavio tabs and windows, then reopen to use the update.</p>
       <p v-if="offlineMissing.length">Missing or changed resources: {{ offlineMissing.join(', ') }}. Prepare again online.</p>
       <p v-if="storageEstimate">{{ storageEstimate }}</p>
       <p v-if="offlineNotice" aria-live="polite">{{ offlineNotice }}</p>

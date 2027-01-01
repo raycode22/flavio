@@ -6,6 +6,10 @@ interface InstallPrompt extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
+export const online = ref(navigator.onLine)
+window.addEventListener('online', () => { online.value = true })
+window.addEventListener('offline', () => { online.value = false })
+
 export const offlineState = ref<OfflineState>('not-prepared')
 export const offlineProgress = ref(0)
 export const offlineTotal = ref(0)

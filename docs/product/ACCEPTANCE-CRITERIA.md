@@ -4,6 +4,10 @@ The tables define required checks. Phase notes link to evidence for the builds t
 
 **Methods:** F = functional fixture; B = browser compatibility; P = performance/resource measurement; S = security, privacy or data-integrity check; M = manual verification, including assistive technology. Record build, OS, browser/version, device, input fixture, steps, expected and actual outcome, and evidence. Use synthetic inputs only. Record unsupported cases and their visible fallback. Phase 2 must define supported versions, representative devices and workload budgets before release evaluation.
 
+## Current review · six tools
+
+[Production evidence](../development/DEVELOPMENT.md#phase-8c--offline-distribution) supersedes the historical online-only observations below. OFF1–3 are mandatory for public release. Chromium automation covers preparation, verified restart and export, interrupted updates, repair and deferral while editing. It does not establish standalone installation or supported-device behavior. [Bounded preview measurements](../development/DEVELOPMENT.md#production-measurements--chromium) improve result display but leave PERF2 open for source entry. Track remaining gates in the [ledger](../../PROGRESS.md).
+
 ## Phase 8A · six-tool acceptance preparation
 
 This matrix separates automated evidence from manual release gates. A checked automated row records evidence available on **2026-12-30**; it does not imply real Safari, physical-device, screen-reader, visual, or offline verification.

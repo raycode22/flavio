@@ -37,6 +37,19 @@ test('confirmed clear stops another tab’s job, preserves edits and unrelated s
   await prepare(page)
 })
 
+test('browser connectivity changes do not imply or invalidate local readiness', async ({ page, context }) => {
+  await page.goto('/privacy')
+  await expect(page.getByText('Browser reports: online.')).toBeVisible()
+  await expect(page.getByText(/Offline status: not-prepared/)).toBeVisible()
+  await page.getByRole('button', { name: 'Prepare offline access' }).click()
+  await expect(page.getByText(/Offline status: ready/)).toBeVisible()
+  await context.setOffline(true)
+  await expect(page.getByText('Browser reports: offline.')).toBeVisible()
+  await expect(page.getByText(/Offline status: ready/)).toBeVisible()
+  await context.setOffline(false)
+  await expect(page.getByText('Browser reports: online.')).toBeVisible()
+})
+
 test('failed cache removal reports incomplete and can be retried', async ({ page }) => {
   await prepare(page)
   await page.evaluate(() => {

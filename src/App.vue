@@ -3,6 +3,7 @@ import { inject, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { categories, type Category } from './catalog'
 import { changeTheme, notice, theme, type Theme } from './theme'
+import { updateAvailable } from './offline'
 
 const failedTool = inject('failedTool', ref(''))
 const route = useRoute()
@@ -51,6 +52,7 @@ function browse(name: Category) {
     </div>
   </header>
   <p class="wrap feedback" role="status" aria-label="Preferences">{{ notice }}</p>
+  <p class="wrap feedback" aria-live="polite"><template v-if="updateAvailable">Update available. Keep working or save your results, close all Flavio tabs and windows, then reopen to use the update.</template></p>
   <div class="wrap workspace flex-1">
     <aside aria-label="Browse tools" :class="{ secondary: route.path !== '/' }">
       <div class="categories" role="group" aria-label="Categories">
