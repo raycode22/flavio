@@ -1,18 +1,28 @@
 import { computed, ref } from 'vue'
 
-export function useTextTool(filename: string, previewLimit = Infinity) {
+// Dense line breaks can make native textarea layout expensive even for small strings.
+function resultPreview(text: string) {
+  let end = Math.min(text.length, 32768)
+  let breaks = 0
+  for (const match of text.slice(0, end).matchAll(/\r\n?|\n/g)) {
+    if (++breaks === 512) {
+      end = match.index + match[0].length
+      break
+    }
+  }
+  if (end < text.length && /[\uD800-\uDBFF]/.test(text.charAt(end - 1))) end--
+  return text.slice(0, end)
+}
+
+export function useTextTool(filename: string) {
   const extension = filename.slice(filename.lastIndexOf('.'))
   const type = extension === '.json' ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8'
   const source = ref('')
   const result = ref('')
   const error = ref('')
   const status = ref('')
-  const truncated = computed(() => result.value.length > previewLimit)
-  const preview = computed(() => {
-    if (!truncated.value) return result.value
-    const last = result.value.charCodeAt(previewLimit - 1)
-    return result.value.slice(0, last >= 0xd800 && last <= 0xdbff ? previewLimit - 1 : previewLimit)
-  })
+  const preview = computed(() => resultPreview(result.value))
+  const truncated = computed(() => preview.value.length < result.value.length)
   let revision = 0
 
   function invalidate() {

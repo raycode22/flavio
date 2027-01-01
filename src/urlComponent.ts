@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { useTextTool } from './textTool'
 
 export function useUrlComponent() {
-  const state = useTextTool('flavio-url-component.txt', 32768)
+  const state = useTextTool('flavio-url-component.txt')
   const { source, result, error, status, invalidate } = state
   const mode = ref<'encode' | 'decode'>('encode')
 

@@ -69,6 +69,8 @@ For UI1–2 use the [design review checklist](UI-UX-DESIGN.md#review-before-exte
 
 ## Launch tool fixtures
 
+For large results verify a labeled partial preview (up to 512 line breaks or 32,768 UTF-16 units, without splitting a surrogate pair). Include case expansion at the boundary and formatted text beyond line 512. Check full copy and download, and that editing clears the preview warning. [Latest measurements](../development/DEVELOPMENT.md#production-measurements--chromium) improve result rendering, not source entry.
+
 | ID | Gate · method | Pass condition |
 | --- | --- | --- |
 | TXT1 | MVP · F | Uppercase `Été 42!` → `ÉTÉ 42!`; lowercase that result → `été 42!`. Preserve line breaks and surrounding spaces. |

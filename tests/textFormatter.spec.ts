@@ -3,6 +3,24 @@ import { expect, test } from '@playwright/test'
 
 const path = '/tools/text-formatter'
 
+test('dense previews remain selectable and download includes lines beyond the preview', async ({ page }) => {
+  await page.goto(path)
+  const source = page.getByLabel('Source text')
+  const result = page.getByLabel('Result')
+  await source.fill(' a \n'.repeat(512) + ' 雪🙂 ')
+  await page.getByRole('button', { name: 'Format' }).click()
+  await expect(result).toHaveValue('a\n'.repeat(512))
+  await expect(result).toHaveAccessibleDescription(/Partial preview/)
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download .txt' }).click()
+  expect(await readFile(await (await download).path(), 'utf8')).toBe('a\n'.repeat(512) + '雪🙂')
+  await source.fill(' a \n'.repeat(512))
+  await expect(result).toHaveValue('')
+  await page.getByRole('button', { name: 'Format' }).click()
+  await expect(result).not.toHaveAccessibleDescription(/Partial preview/)
+  await expect(result).toHaveValue('a\n'.repeat(512))
+})
+
 test('aliases open only TXT2 and its shared controls; keyboard formatting exports exact UTF-8', async ({ page }) => {
   const scripts: string[] = []
   page.on('request', request => {

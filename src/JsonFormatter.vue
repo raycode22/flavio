@@ -7,7 +7,7 @@ import { useTextTool } from './textTool'
 import { maxLength, type JsonMode, type JsonResponse } from './jsonFormatter'
 
 defineProps<{ tool: Extract<Tool, { availability: 'Available' }> }>()
-const text = useTextTool('flavio-formatted.json', 32768)
+const text = useTextTool('flavio-formatted.json')
 const mode = ref<JsonMode>('pretty')
 const busy = ref(false)
 let active: Worker | undefined

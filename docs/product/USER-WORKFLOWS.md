@@ -4,7 +4,7 @@ Read with the [tool catalog](TOOL-CATALOG.md) and [verification cases](ACCEPTANC
 
 ## 1. Find and clean a note on a phone · MVP
 
-**Covers UX1, UX2, UX3, TXT1, TXT2, UI1, UI2.** Start at the catalog without signing in. Search for “trim” or open **Text Tools**. Open the formatter, paste the note, run it and compare the separate result with the original. Copy or download the result. If copying is denied, select the text manually. Reset to remove both panes and restore defaults.
+**Covers UX1, UX2, UX3, TXT1, TXT2, UI1, UI2.** Start at the catalog without signing in. Search for “trim” or open **Text Tools**. Open the formatter, paste the note, run it and compare the separate result with the original. Copy or download the complete result. If copying is denied, select the text manually for a complete preview or download it when the preview is partial. Reset to remove both panes and restore defaults.
 
 “No tools available yet” means the category is empty, not that the search failed. Switch categories to keep the query, or choose **Clear search and filters** to return to All tools and focus search. To change case as a separate task, copy the result deliberately before leaving and paste it into the case converter. Browser Back returns to navigation, not a stored note. A direct tool link contains no note or query content.
 

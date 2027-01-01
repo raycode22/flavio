@@ -22,6 +22,10 @@ For interactions the harness repeats five cycles per fixture on one page. TXT1/T
 
 Before bounding previews, 12,500-line source updates took 1,336–1,577 ms and action to result 98–1,127 ms; 100-line cases stayed under 20 ms each. Long tasks reached 1,576 ms. DEV1 completed after cancellation and retry in under 100 ms. The probe is synthetic, not a native paste, typing-speed or assistive-technology test.
 
+With the shared result preview bounded at 512 line breaks or 32,768 UTF-16 units, whichever comes first, five runs of that dense fixture per tool took **53–71 ms** from action to observed result for TXT1 and **18–73 ms** for TXT2. Source assignment still took **1,375–1,538 ms**. The 100-line cases stayed under 20 ms and DEV1 cancellation plus retry took 37–54 ms. Across 25 cycles, post-reset main-realm heap after collection ranged from 3.07 to 3.56 MB, with no tracked workers or URLs left active. These preview bounds are not input or export limits.
+
+A separate bare-control probe assigned `('  a b  ' + String.fromCharCode(10)).repeat(12500)` to a 500 × 150 px control and waited two frames. Temporarily toggling read-only around forced layout, with and without a frame, still took seconds. A single plaintext-editable div with `textContent` took ~83 ms, but this is not a paste or editing comparison. Replacing the native editor would require evidence of equivalent multiline selection, undo, keyboard, IME, assistive technology and plain-text paste behavior. Retain the editable source pending reference-device testing.
+
 ## Phase 7 review
 
 **2026-12-30 · `1e332c45cc18d3f64b3f69329d3e8b366376ce82` · Fedora 45 x64.** Independently checked the 31 single-file commits since `e015f54`. The [catalog](../../src/catalog.ts) exposes six Available routes, no Upcoming entries, two Text Tools and four Coding Tools. All tools is an aggregate, not an eighth category. Five empty filters have no routes or loaders.

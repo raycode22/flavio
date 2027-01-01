@@ -34,7 +34,7 @@ function decode(text: string) {
 }
 
 export function useBase64Text() {
-  const state = useTextTool('flavio-base64.txt', 32768)
+  const state = useTextTool('flavio-base64.txt')
   const { source, result, status, error, invalidate } = state
   const mode = ref<'encode' | 'decode'>('encode')
 

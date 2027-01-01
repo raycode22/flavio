@@ -3,6 +3,20 @@ import { expect, test } from '@playwright/test'
 
 const path = '/tools/case-converter'
 
+test('case expansion never splits a preview emoji or shortens the copied result', async ({ page }) => {
+  await page.goto(path)
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: (text: string) => { document.body.dataset.copied = text } },
+  }))
+  const text = 'ß'.repeat(16383) + 'x🙂end'
+  await page.getByLabel('Source text').fill(text)
+  await page.getByRole('button', { name: 'Convert' }).click()
+  await expect(page.getByLabel('Result')).toHaveValue('SS'.repeat(16383) + 'X')
+  await expect(page.getByLabel('Result')).toHaveAccessibleDescription(/Partial preview/)
+  await page.getByRole('button', { name: 'Copy' }).click()
+  expect(await page.evaluate(() => document.body.dataset.copied)).toBe(text.toUpperCase())
+})
+
 test('discovery loads only TXT1; keyboard conversion invalidates stale results and downloads UTF-8', async ({ page }) => {
   const scripts: string[] = []
   page.on('request', request => {
