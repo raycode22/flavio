@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: BLOCKED
 
 # Flavio delivery ledger
 
@@ -36,12 +36,12 @@ Sources: [development](docs/development/DEVELOPMENT.md), [README](README.md), [t
 - [x] PERF2 / JOB1 automated: bounded shared previews, full exports and cancellation/cleanup. `npm run verify` passed (128 unit, 47 Chromium). `node tests/measure.ts --interactions` completed 25 cycles; dense action-to-result dropped from 98–1,127 ms to 18–73 ms. Reused existing partial-preview behavior without limiting inputs or outputs.
 - [ ] BLOCKED PERF1–2: no approved budgets/reference devices. Dense source entry still stalls 1.38–1.54 s. CSS probes, temporary read-only layout and a non-equivalent plaintext div did not establish a safe editor replacement. See [measurements](docs/development/DEVELOPMENT.md#production-measurements--chromium). Need physical typing, IME, paste and selection evidence.
 - [x] UI1–2 / UX1–4 automated: [narrow-screen probes](docs/development/DEVELOPMENT.md#narrow-screen-acceptance-probes) reproduced and corrected skip-link and route scrolling. Verified forced-color keyboard navigation, 320 px reflow, offline touch emulation, denied clipboard and UTF-8 download. `npm run verify` passed lint, 128 unit tests, strict types, build and 51 Chromium journeys.
-- [ ] UI1–2 / UX1–4 / WEB1: keyboard, focus, announcements, WCAG 2.2 AA, motion, contrast, themes, 320 px, 200% zoom, touch, real permissions and reopened downloads across approved browsers, real Safari and physical Android/iOS.
-- [ ] OFF1–3 manual: installed icon, standalone offline restart, recovery and updates on supported devices.
+- [ ] BLOCKED UI1–2 / UX1–4 / WEB1 / TXT1–2 / DEV1–4: no approved support matrix or access to real Safari, physical Android/iOS and target screen readers. Run the [four journeys](docs/product/USER-WORKFLOWS.md) with keyboard, focus and announcement checks, motion, contrast, themes, 320 px, 200% browser zoom, touch, native clipboard decisions and reopened downloads. Emulation and WebKit WPE do not certify these.
+- [ ] BLOCKED OFF1–3 manual: requires supported devices with native installation and storage controls. Verify installed icon and standalone offline restart separately from browser readiness. Repeat interruption, real storage pressure, eviction, repair, removal and failed/deferred updates across tabs and installed windows. Simulated quota and browser restarts passed only in automation.
 - [x] [Distribution review](docs/architecture/DEPENDENCY-AND-LICENSE-REVIEW.md#six-tool-distribution--2027-01-01): reconciled installed versions, optional records, asset copies and runtime/CSS notices. Added the missing Vite preload helper notice and a served-notice regression. Existing CLI risk disposition retained. Lint, 128 unit tests, strict build and targeted Chromium notice check passed.
 - [ ] BLOCKED publication rights: owner must confirm application license, artwork and brand rights, hosting terms and acceptance of tooling risk.
 - [x] Local preview: corrected HTTP 200 HTML for missing root resources. `npm run verify` passed (128 unit, 51 Chromium, lint, strict types and build). [Preview checks](docs/development/DEVELOPMENT.md#phase-8c--offline-distribution) confirmed 29 conditional responses and seven missing paths. Not hosting approval.
-- [ ] Authorized staging: HTTPS, CSP, MIME, direct links, missing assets, revalidation, mixed versions, rollback, privacy and full matrix; owner publication approval.
+- [ ] BLOCKED staging / PRIV1–3 / ASSET1: no approved host, update policy or staging target. Verify HTTPS, CSP, MIME, direct links, missing assets, revalidation and mixed versions; rehearse rollback to a retained build. Repeat privacy and scoped clearing checks before and after preparation, then the full approved matrix. Record actual versus expected outcomes per the [release gates](docs/architecture/IMPLEMENTATION-ROADMAP.md#public-release-blockers). Publication requires separate owner approval.
 
 ## Conditional and unselected scope
 
