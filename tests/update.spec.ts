@@ -8,9 +8,12 @@ async function withHost(run: (host: { url: string; fault: string; newer: boolean
   const host = { url: '', fault: '', newer: false }
   const script = readFileSync('dist/sw.js', 'utf8')
   const html = readFileSync('dist/index.html', 'utf8')
-  const next = html.replace('<html ', '<html data-release="next" ')
+  const entry = html.match(/\/assets\/index-[\w-]+\.css/)![0]
+  const next = html.replace('<html ', '<html data-release="next" ').replace(entry, '/assets/next.css')
   const hash = (text: string) => createHash('sha256').update(text).digest('hex')
-  const changed = script.replace(hash(html), hash(next)).replace(/version = '[a-f0-9]{16}'/, `version = '${hash(next).slice(0, 16)}'`)
+  const original = script.match(/^const build = (.+), version = /)![1]!
+  const inventory = original.replace(hash(html), hash(next)).replace(entry, '/assets/next.css')
+  const changed = script.replace(original, inventory).replace(/version = '[a-f0-9]{16}'/, `version = '${hash(inventory).slice(0, 16)}'`)
   const server = createServer((request, response) => {
     const path = request.url!
     response.setHeader('Cache-Control', 'no-store')
@@ -26,7 +29,7 @@ async function withHost(run: (host: { url: string; fault: string; newer: boolean
     } else if (/^\/(assets\/[\w.-]+\.(js|css)|icon-(192|512)\.png|flavio\.svg|manifest\.webmanifest)$/.test(path)) {
       const types: Record<string, string> = { js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json' }
       response.setHeader('Content-Type', types[path.split('.').pop()!]!)
-      response.end(readFileSync(`dist${path}`))
+      response.end(readFileSync(`dist${path === '/assets/next.css' ? entry : path}`))
     } else response.writeHead(404).end()
   })
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
@@ -59,6 +62,43 @@ for (const fault of ['interrupt', 'quota']) {
     })
   })
 }
+
+test('damage after staging boots the previous build offline until repair and a new startup', async ({ page, context }) => {
+  await withHost(async host => {
+    await page.goto(`${host.url}/privacy`)
+    await prepare(page)
+    const old = await page.evaluate(() => caches.keys())
+    host.newer = true
+    await page.getByRole('button', { name: 'Check for updates' }).click()
+    await expect(page.getByText(/Update available/)).toBeVisible()
+    const candidate = await page.evaluate(async names => {
+      const key = (await caches.keys()).find(name => !names.includes(name))!
+      const cache = await caches.open(key)
+      await cache.delete('/assets/next.css')
+      return key
+    }, old)
+    await context.setOffline(true)
+    await page.close()
+    const tab = await context.newPage()
+    await tab.goto(`${host.url}/privacy`)
+    await expect(tab.locator('html')).not.toHaveAttribute('data-release', 'next')
+    await expect(tab.getByText(/Offline status: incomplete/)).toBeVisible()
+    await expect(tab.getByText(/Missing or changed/)).toContainText('/assets/next.css')
+    await tab.goto(`${host.url}/tools/case-converter`)
+    await tab.locator('#source').fill('retained')
+    await tab.locator('.primary').click()
+    await expect(tab.locator('#result')).toHaveValue('RETAINED')
+    await tab.goto(`${host.url}/privacy`)
+    await context.setOffline(false)
+    await prepare(tab)
+    expect(await tab.evaluate(() => caches.keys())).toHaveLength(2)
+    await context.setOffline(true)
+    await tab.reload()
+    await expect(tab.locator('html')).toHaveAttribute('data-release', 'next')
+    await expect(tab.getByText(/Offline status: ready/)).toBeVisible()
+    await expect.poll(() => tab.evaluate(() => caches.keys())).toEqual([candidate])
+  })
+})
 
 test('failed update keeps a usable release; successful update waits for the last editor', async ({ page, context }) => {
   await withHost(async host => {

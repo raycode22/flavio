@@ -39,9 +39,10 @@ export default defineConfig({
       for (const [url, type] of publicResources) add(url, join(dir, url), type)
       entries.sort((a, b) => a.url < b.url ? -1 : a.url > b.url ? 1 : 0)
       const routes = ['/', '/privacy', ...tools.map(tool => tool.route)]
-      const inventory = JSON.stringify({ entries, routes })
       const worker = readFileSync('src/distribution.js', 'utf8')
-      const version = createHash('sha256').update(inventory).update(worker).digest('hex').slice(0, 16)
+      const workerRevision = createHash('sha256').update(worker).digest('hex')
+      const inventory = JSON.stringify({ entries, routes, workerRevision })
+      const version = createHash('sha256').update(inventory).digest('hex').slice(0, 16)
       writeFileSync(join(dir, 'sw.js'), `const build = ${inventory}, version = '${version}'\n${worker}`)
     },
     configurePreviewServer(server) {

@@ -22,7 +22,7 @@ Sources: [catalog](docs/product/TOOL-CATALOG.md), [journeys](docs/product/USER-W
 - [x] OFF1 automated: explicit preparation, interrupt/retry, verified inventory; reopen all direct routes, run and export offline.
 - [x] OFF2 implementation: local valid manifest, icons and instructions with optional prompt and usable browser fallback. Installed-device verification remains separate.
 - [x] OFF3 Chromium: quota, missing/corrupt entries, targeted repair, failed update retains working build; defer across tabs, activate and retire only after verification.
-- [ ] OFF3 transition: handle damage after staging but before activation without stranding a cached prior build.
+- [x] OFF3 transition: verified inventory metadata enables a complete previous build to boot after candidate damage. `npm run verify` passed (128 unit, 42 Chromium); `npm run test:e2e -- tests/update.spec.ts --workers=1` passed 4/4. Removed a staged stylesheet, reopened offline, ran TXT1, repaired online and confirmed retirement only after new offline startup. An initial synthetic JS rename broke lazy back-imports; the fixture now varies HTML and a standalone CSS URL. Recovery needs a retained inventory-bearing build; older caches without one or total eviction can require reconnection.
 
 ## Release verification
 
