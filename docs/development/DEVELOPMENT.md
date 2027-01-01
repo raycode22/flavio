@@ -10,6 +10,25 @@ Initially Firefox passed 47/52 and WebKit 49/52. Three [offline checks](../../te
 
 Firefox also retained the old cache in both update scenarios. Navigation timing can report zero `workerStart` for a controlled page. The [client](../../src/offline.ts) now requests confirmation without that timing check. The [worker](../../src/distribution.js) still requires a complete inventory, the matching navigation client, no other controlled clients and no pending update before retiring old caches. The regression forces zero timing on reopen. This does not verify real Safari, installation, physical devices or native permission dialogs.
 
+### Production route inventory
+
+For `90eac76` the root build matched the three-engine distribution byte for byte. The [generated inventory](../../vite.config.ts) covers eight navigation paths. All use the same HTML (962 bytes), entry JS (113,478) and CSS (11,912). `/` and `/privacy` need no lazy view. Local metadata and artwork are the manifest, SVG mark and 192/512 PNGs. The app uses system fonts.
+
+The table follows Vite’s emitted import map and view imports. Bytes are uncompressed file sizes, not network measurements. Each first tool adds `textTool` JS and CSS (4,568 bytes **included** in each row); later tools can reuse them. Names omit content hashes.
+
+| Route | Additional view files | First tool bytes beyond shell |
+| --- | --- | ---: |
+| `/tools/case-converter` | CaseConverter JS + CSS | 6,132 |
+| `/tools/text-formatter` | TextFormatter JS | 5,534 |
+| `/tools/json-formatter` | JsonFormatter JS + CSS | 6,968 |
+| `/tools/base64` | Base64Text JS + CSS | 7,395 |
+| `/tools/url-component` | UrlComponent JS + CSS | 6,792 |
+| `/tools/uuid` | UuidGenerator JS | 5,787 |
+
+DEV1 additionally loads `json.worker` (2,812 bytes) on action. This compute worker is part of the offline inventory; the separate `/sw.js` (9,110 bytes) manages preparation and updates. The unused `ToolPreview` chunk and three distribution notices are not runtime dependencies. Keep the notices in the distribution.
+
+To recheck, compare each lazy dependency list in the built entry with the entries prefixed to `/sw.js`, including the worker URL referenced by the JSON view. Hash each file (map `/` to the built HTML) and the [service worker source](../../src/distribution.js) with SHA-256. All revisions matched `4a785002871676e1`: 20 resources (213,282 bytes) plus 2,955 bytes of inventory metadata, **216,237 cached body bytes** before browser overhead. Repeat after any rebuild; use the [offline journeys](../../tests/offline.spec.ts) to check actual execution and exports.
+
 ## Narrow-screen acceptance probes
 
 2027-01-01 · Linux x64, Node 26.13.1/npm 11.20.0, Chromium 161.0.8219.4, loopback production preview. At 320 × 620 CSS pixels with 200% root text, native focus centered the tall main landmark: the catalog heading landed 2,114 px above the viewport after Skip and Back to catalog. Separating focus from scrolling put the heading at y = 0 after Skip and restored scrollY = 0 after return. The [keyboard regression](../../tests/shell.spec.ts) uses forced colors and follows Skip → search → JSON → catalog. With the menu open, all eight pages fit 320 px at 100% and 200% root text. Sampled token contrast in light/dark: muted on panel 6.65/9.16, selected text on selected background 10.15/10.29, control border on panel 4.04/5.86.

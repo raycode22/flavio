@@ -57,7 +57,7 @@ The tooling finding needs a documented decision, not an assumption of runtime ex
 
 ## Proposed sequence · awaiting approval
 
-1. **Six-tool acceptance and resource inventory first.** Agree devices and budgets; investigate the measured responsiveness and recovery gaps before freezing assets. Map each route to its transitive production resources, separating the JSON compute worker from offline infrastructure. This benefits all six tools and prevents caching an unaccepted build. No seventh tool addresses these blockers.
+1. **Six-tool acceptance and resource inventory first.** Agree devices and budgets; investigate the measured responsiveness and recovery gaps before freezing assets. Recheck the [production route inventory](../development/DEVELOPMENT.md#production-route-inventory) against the final build, separating the JSON compute worker from offline infrastructure. No seventh tool addresses these blockers.
 2. **Offline preparation and update recovery.** Complete device verification of OFF1–3. Confirm optional installation separately from offline readiness. Rebuild the inventory on distribution changes.
 3. **Release rehearsal.** Review rights and hosting in parallel with acceptance; validate the integrated build on authorized staging, repeat the full matrix and rehearse recovery before requesting a separate publication decision.
 4. **After launch**, evaluate CODE1 first, then SEC1, MATH1, IMG1 and PDF1 in [catalog order](../product/TOOL-CATALOG.md). These are evaluation priorities, not mandatory serial dependencies. Add BATCH1 only for a proven operation.
