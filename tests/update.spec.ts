@@ -24,6 +24,9 @@ async function withHost(run: (host: { url: string; fault: string; newer: boolean
     } else if (path === '/' || path === '/privacy' || path.startsWith('/tools/')) {
       response.setHeader('Content-Type', 'text/html')
       response.end(host.newer ? next : html)
+    } else if (host.fault === 'stall' && path === '/icon-512.png' && request.headers['sec-fetch-dest'] === 'empty') {
+      host.fault = 'pending'
+      response.on('close', () => { host.fault = '' })
     } else if (host.fault === 'interrupt' && path === '/icon-512.png') {
       response.writeHead(503).end()
     } else if (/^\/(assets\/[\w.-]+\.(js|css)|icon-(192|512)\.png|flavio\.svg|manifest\.webmanifest)$/.test(path)) {
@@ -48,6 +51,24 @@ async function prepare(page: Page) {
   await page.getByRole('button', { name: 'Prepare offline access' }).click()
   await expect(page.getByText(/Offline status: ready/)).toBeVisible()
 }
+
+test('clear from a second tab aborts in-flight installation and resets both views', async ({ page, context }) => {
+  await withHost(async host => {
+    await page.goto(`${host.url}/privacy`)
+    const second = await context.newPage()
+    await second.goto(`${host.url}/privacy`)
+    host.fault = 'stall'
+    await page.getByRole('button', { name: 'Prepare offline access' }).click()
+    await expect.poll(() => host.fault).toBe('pending')
+    second.once('dialog', dialog => dialog.accept())
+    await second.getByRole('button', { name: 'Clear all Flavio data' }).click()
+    await expect.poll(() => host.fault).toBe('')
+    await expect(second.getByText(/Offline resources removed/)).toBeVisible()
+    await expect(page.getByText(/Offline status: not-prepared/)).toBeVisible()
+    expect(await page.evaluate(() => caches.keys())).toEqual([])
+    await prepare(page)
+  })
+})
 
 for (const fault of ['interrupt', 'quota']) {
   test(`${fault} during first preparation never reports readiness and allows retry`, async ({ page }) => {

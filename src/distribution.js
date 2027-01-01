@@ -1,4 +1,4 @@
-/* global build, version, self, caches, crypto, fetch, URL, AbortSignal, Response */
+/* global build, version, self, caches, crypto, fetch, URL, AbortSignal, AbortController, Response */
 // Vite prefixes the production worker with its immutable build and version.
 const cacheName = `flavio-offline-${version}`
 const resources = new Map(build.entries.map(entry => [entry.url, entry]))
@@ -6,6 +6,7 @@ const owned = /^flavio-offline-[a-f0-9]{16}$/
 
 const inventoryPath = '/.flavio-inventory'
 let currentNavigation
+let preparation = new AbortController()
 
 async function digest(response) {
   const hash = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer())
@@ -21,27 +22,34 @@ async function valid(response, entry) {
 
 async function inspect(repair, port) {
   const missing = []
-  const cache = repair || await caches.has(cacheName) ? await caches.open(cacheName) : null
+  const signal = preparation.signal
+  signal.throwIfAborted()
+  const cache = repair ? await caches.open(cacheName) : null
+  const read = path => cache ? cache.match(path) : caches.match(path, { cacheName })
   let verified = 0
   for (const entry of build.entries) {
     try {
-      const cached = await cache?.match(entry.url)
+      signal.throwIfAborted()
+      const cached = await read(entry.url)
       if (!await valid(cached, entry)) {
         if (!repair) throw new Error('Missing resource')
-        const response = await fetch(entry.url, { cache: 'reload', redirect: 'error', signal: AbortSignal.timeout(15000) })
+        const response = await fetch(entry.url, { cache: 'reload', redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) })
         if (response.type !== 'basic' || !await valid(response, entry)) throw new Error('Invalid resource')
+        signal.throwIfAborted()
         await cache.put(entry.url, response)
       }
       verified++
       port?.postMessage({ verified, total: resources.size })
     } catch {
+      signal.throwIfAborted()
       missing.push(entry.url)
       if (repair && !port) break
     }
   }
   if (!missing.length) {
-    const stored = await cache?.match(inventoryPath)
+    const stored = await read(inventoryPath)
     if (!stored || !(await digest(stored)).startsWith(version)) {
+      signal.throwIfAborted()
       if (repair) await cache.put(inventoryPath, Response.json(build))
       else missing.push(inventoryPath)
     }
@@ -67,6 +75,11 @@ self.addEventListener('activate', event => event.waitUntil(self.clients.claim())
 
 self.addEventListener('message', event => {
   const port = event.ports[0]
+  if (event.data === 'cancel-preparation') {
+    preparation.abort()
+    preparation = new AbortController()
+    return
+  }
   if (!port || !['inspect', 'repair', 'confirm'].includes(event.data)) return
   event.waitUntil((async () => {
     const result = await inspect(event.data === 'repair', port)

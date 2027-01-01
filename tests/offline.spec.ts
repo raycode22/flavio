@@ -7,6 +7,52 @@ async function prepare(page: Page) {
   await expect(page.getByText(/Offline status: ready/)).toBeVisible()
 }
 
+test('confirmed clear stops another tab’s job, preserves edits and unrelated storage, and permits new setup', async ({ page, context }) => {
+  await prepare(page)
+  await page.evaluate(() => caches.open('flavio-offline-unrelated').then(() => undefined))
+  const editor = await context.newPage()
+  await editor.addInitScript(() => {
+    Object.defineProperty(window, 'Worker', { value: class {
+      postMessage() {}
+      terminate() { document.body.dataset.stopped = 'yes' }
+    } })
+  })
+  await editor.goto('/tools/json-formatter')
+  await editor.locator('#source').fill('42')
+  await editor.locator('.primary').click()
+  const clear = page.getByRole('button', { name: 'Clear all Flavio data' })
+  page.once('dialog', dialog => dialog.dismiss())
+  await clear.click()
+  await expect(editor.locator('.primary')).toHaveText('Cancel')
+  await expect(page.getByText(/Offline status: ready/)).toBeVisible()
+  page.once('dialog', dialog => dialog.accept())
+  await clear.click()
+  await expect(page.getByText(/Offline resources removed/)).toBeVisible()
+  await expect(editor.locator('body')).toHaveAttribute('data-stopped', 'yes')
+  await expect(editor.locator('#source')).toHaveValue('42')
+  await expect(editor.getByText(/Cancelled/)).toBeVisible()
+  expect(await page.evaluate(() => caches.keys())).toEqual(['flavio-offline-unrelated'])
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0)
+  await editor.close()
+  await prepare(page)
+})
+
+test('failed cache removal reports incomplete and can be retried', async ({ page }) => {
+  await prepare(page)
+  await page.evaluate(() => {
+    caches.delete = async () => false
+  })
+  page.once('dialog', dialog => dialog.accept())
+  await page.getByRole('button', { name: 'Clear all Flavio data' }).click()
+  await expect(page.getByText(/Could not verify removal of offline/)).toBeVisible()
+  await expect(page.getByText(/Offline status: incomplete/)).toBeVisible()
+  await page.reload()
+  page.once('dialog', dialog => dialog.accept())
+  await page.getByRole('button', { name: 'Clear all Flavio data' }).click()
+  await expect(page.getByText(/Offline resources removed/)).toBeVisible()
+  expect(await page.evaluate(() => caches.keys())).toEqual([])
+})
+
 const fixtures = [
   ['case-converter', 'Été 42!', 'ÉTÉ 42!'],
   ['text-formatter', '  a  b  \n\n\tc ', 'a  b\n\nc'],

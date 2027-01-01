@@ -44,7 +44,7 @@ export function changeTheme(value: Theme) {
 export function clearData(all: boolean) {
   const action = all ? 'Clear all Flavio data' : 'Reset preferences'
   const detail = all
-    ? ' This also removes Flavio offline resources, if prepared.'
+    ? ' This stops active jobs in open tabs and removes offline access. Unsaved text stays in open tools. Reconnect and prepare again before using offline.'
     : ''
   if (!window.confirm(`${action}? This removes the saved theme and restores System.${detail}`)) return
   apply('system')

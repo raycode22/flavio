@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  clearing,
   inspectOffline,
   updateAvailable,
   installAvailable,
@@ -26,15 +27,15 @@ onMounted(inspectOffline)
       <p>The host receives page and asset requests, including your IP address, path and browser metadata. Your browser and operating system may keep their own records.</p>
       <h2>Local preferences</h2>
       <p>Current theme: {{ theme }}. Choosing Light or Dark saves only that choice in this browser’s local storage when available. System removes it and follows your device.</p>
-      <p>The preference action removes only the theme. The full clearing action also removes Flavio’s prepared offline resources when available. Neither action erases browser history, HTTP cache, downloads, clipboard or host logs.</p>
+      <p>Resetting preferences removes only the theme. Clearing all also stops active jobs and removes offline access. Unsaved text stays in open tools until reset or exit. Neither action erases browser history, HTTP cache, downloads, clipboard or host logs.</p>
       <div class="flex flex-wrap gap-3">
         <button @click="clearData(false)">Reset preferences</button>
-        <button @click="clearData(true)">Clear all Flavio data</button>
+        <button :disabled="clearing" @click="clearData(true)">Clear all Flavio data</button>
       </div>
       <h2>Offline access</h2>
       <p>Prepare online to download the app and all six tools, not your inputs or results. Browser storage can be evicted. Reconnect to repair it. Clearing removes offline access; save your work before closing tabs.</p>
       <div class="flex flex-wrap gap-3">
-        <button v-if="offlineState !== 'unavailable'" :disabled="offlineState === 'preparing'" @click="prepareOffline">{{ offlineState === 'ready' ? 'Check for updates' : 'Prepare offline access' }}</button>
+        <button v-if="offlineState !== 'unavailable'" :disabled="clearing || offlineState === 'preparing'" @click="prepareOffline">{{ offlineState === 'ready' ? 'Check for updates' : 'Prepare offline access' }}</button>
       </div>
       <p aria-live="polite">Offline status: {{ offlineState }}<template v-if="offlineTotal"> ({{ offlineProgress }}/{{ offlineTotal }} resources verified)</template>.</p>
       <p v-if="updateAvailable" aria-live="polite">Update available. Keep working or save your results, close all Flavio tabs and windows, then reopen to use the update.</p>

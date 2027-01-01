@@ -17,7 +17,7 @@ Sources: [catalog](docs/product/TOOL-CATALOG.md), [journeys](docs/product/USER-W
 - [x] DEV3: strict component escaping and one decode, literal plus, Unicode and malformed escapes.
 - [x] DEV4 / WEB1: one secure v4 UUID per action; unsupported capability fails locally without a substitute.
 - [x] PRIV1–2 / ASSET1: inert content; only local static requests; no user data in URLs, logs, caches or storage, no automatic clipboard reads.
-- [ ] PRIV3: legacy theme restoration, denial and confirmed scoped clearing including offline resources and concurrent tabs.
+- [x] PRIV3: legacy theme restoration, denial and confirmed scoped clearing including offline resources and concurrent tabs. `npm run build && npm run test:e2e -- tests/offline.spec.ts tests/update.spec.ts --workers=1 --max-failures=1` passed 10/10; `npm run verify` passed (128 unit, 45 Chromium). Cancel preserves working state. Confirmation aborts stalled preparation and a simulated JSON job in another live tab, retains edits and unrelated storage, reports failed cache deletion and supports retry. Web Locks serialize registration changes; BroadcastChannel notifies live tabs. Suspended clients and unavailable coordination APIs are not a guaranteed barrier; close other tabs and recheck.
 - [x] Failed route: retry, return to catalog and navigate elsewhere without losing current work.
 - [x] OFF1 automated: explicit preparation, interrupt/retry, verified inventory; reopen all direct routes, run and export offline.
 - [x] OFF2 implementation: local valid manifest, icons and instructions with optional prompt and usable browser fallback. Installed-device verification remains separate.

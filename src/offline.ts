@@ -20,7 +20,16 @@ const supported = import.meta.env.PROD && window.isSecureContext && 'serviceWork
 let installPrompt: InstallPrompt | undefined
 let generation = 0
 let busy = false
-const changes = typeof BroadcastChannel === 'function' ? new BroadcastChannel('flavio-offline') : null
+export const clearing = ref(false)
+export const dataEvents = new EventTarget()
+let changes: BroadcastChannel | undefined
+try {
+  changes = new BroadcastChannel('flavio-offline')
+} catch { /* Report unavailable coordination on clear, not at startup. */ }
+
+function exclusive<T>(operation: () => Promise<T>) {
+  return navigator.locks ? navigator.locks.request('flavio-offline', operation) : operation()
+}
 
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault()
@@ -100,7 +109,7 @@ function reset() {
 }
 
 async function inspect(prepare: boolean) {
-  if (busy) return
+  if (busy || clearing.value) return
   if (!supported) {
     offlineState.value = 'unavailable'
     return
@@ -110,11 +119,13 @@ async function inspect(prepare: boolean) {
   reset()
   offlineState.value = 'preparing'
   try {
-    let reg = await registration()
-    if (prepare) {
-      if (!reg) reg = await navigator.serviceWorker.register(script, { scope: '/', updateViaCache: 'none' })
-      else if (!reg.installing) await reg.update()
-    }
+    const reg = prepare ? await exclusive(async () => {
+      const current = await registration()
+      if (id !== generation) return
+      if (!current) return navigator.serviceWorker.register(script, { scope: '/', updateViaCache: 'none' })
+      if (!current.installing) await current.update()
+      return current
+    }) : await registration()
     if (id !== generation) return
     if (!reg) {
       offlineState.value = 'not-prepared'
@@ -127,6 +138,7 @@ async function inspect(prepare: boolean) {
       })
     }
     if (reg.installing || reg.active?.state === 'activating') await settled(reg)
+    if (id !== generation) return
     const active = reg.active
     if (!active || active !== navigator.serviceWorker.controller) throw new Error('No active controller')
     const waiting = reg.waiting
@@ -153,7 +165,7 @@ async function inspect(prepare: boolean) {
     offlineState.value = 'incomplete'
     offlineNotice.value = 'Preparation or update could not be verified. Check storage and connection, then retry online.'
   } finally {
-    if (prepare) busy = false
+    if (prepare && id === generation) busy = false
   }
 }
 
@@ -166,23 +178,48 @@ if (supported) {
   navigator.serviceWorker.addEventListener('message', event => {
     if (event.data === 'incomplete') inspectOffline()
   })
-  changes?.addEventListener('message', inspectOffline)
 }
 
-export async function removeOfflineData() {
+function cancelPreparation() {
   ++generation
+  busy = false
   reset()
   offlineState.value = 'not-prepared'
+  dataEvents.dispatchEvent(new Event('clear'))
+}
+
+changes?.addEventListener('message', ({ data }) => {
+  if (data === 'clearing') cancelPreparation()
+  if (data === 'cleared') inspectOffline()
+})
+
+export async function removeOfflineData() {
+  clearing.value = true
+  cancelPreparation()
+  changes?.postMessage('clearing')
+  const owned = (key: string) => /^flavio-offline-[a-f0-9]{16}$/.test(key)
   try {
-    const current = 'serviceWorker' in navigator ? await registration() : undefined
-    if (current) await current.unregister()
-    const owned = (key: string) => /^flavio-offline-[a-f0-9]{16}$/.test(key)
-    await Promise.all((await caches.keys()).filter(owned).map(key => caches.delete(key)))
-    if ((await caches.keys()).some(owned) || (current && await registration()) || busy || current?.installing) throw new Error('Removal pending')
-    offlineNotice.value = 'Offline resources removed. Reconnect before reloading.'
+    await exclusive(async () => {
+      const current = 'serviceWorker' in navigator ? await registration() : undefined
+      if (current) {
+        for (const worker of [current.installing, current.waiting, current.active]) {
+          worker?.postMessage('cancel-preparation')
+        }
+        await current.unregister()
+      }
+      await Promise.all((await caches.keys()).filter(owned).map(key => caches.delete(key)))
+      if ((await caches.keys()).some(owned) || ('serviceWorker' in navigator && await registration())) {
+        throw new Error('Removal pending')
+      }
+    })
+    offlineNotice.value = changes && navigator.locks
+      ? 'Offline resources removed. Reconnect before reloading and prepare again for offline access.'
+      : 'Other tabs could not be coordinated. Close them and verify offline status before retrying.'
   } catch {
     offlineState.value = 'incomplete'
     offlineNotice.value = 'Could not verify removal of offline resources. Close other tabs and retry.'
+  } finally {
+    clearing.value = false
+    changes?.postMessage('cleared')
   }
-  changes?.postMessage('cleared')
 }

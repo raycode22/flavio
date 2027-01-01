@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onUnmounted, ref, watch } from 'vue'
+import { dataEvents } from './offline'
 import TextTool from './TextTool.vue'
 import type { Tool } from './catalog'
 import { useTextTool } from './textTool'
@@ -37,12 +38,16 @@ const state = {
   },
 }
 
+function cancel() {
+  if (!active) return
+  stop()
+  text.status.value = 'Cancelled. Your source is unchanged.'
+}
+dataEvents.addEventListener('clear', cancel)
+onUnmounted(() => dataEvents.removeEventListener('clear', cancel))
+
 function run() {
-  if (busy.value) {
-    stop()
-    text.status.value = 'Cancelled. Your source is unchanged.'
-    return
-  }
+  if (busy.value) return cancel()
   text.invalidate()
   if (text.source.value.length > maxLength) {
     text.status.value = 'Source too large. Try a smaller JSON value.'
