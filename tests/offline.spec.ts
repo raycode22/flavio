@@ -50,6 +50,31 @@ test('browser connectivity changes do not imply or invalidate local readiness', 
   await expect(page.getByText('Browser reports: online.')).toBeVisible()
 })
 
+test.describe('narrow touch controls', () => {
+  test.use({ viewport: { width: 320, height: 620 }, hasTouch: true, colorScheme: 'dark' })
+
+  test('offline clipboard denial preserves the full result for download', async ({ page, context }) => {
+    const fixtureJson = '["café"]'
+    const formattedJson = '[\n  "café"\n]'
+    await prepare(page)
+    await context.grantPermissions([], { origin: new URL(page.url()).origin })
+    await context.setOffline(true)
+    await page.goto('/tools/json-formatter')
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    await page.locator('#source').fill(fixtureJson)
+    await page.locator('.primary').tap()
+    await expect(page.locator('#result')).toHaveValue(formattedJson)
+    await page.getByRole('button', { name: 'Copy' }).tap()
+    await expect(page.getByRole('main').getByRole('status')).toContainText('copy it manually')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    const saved = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Download .json' }).tap()
+    expect(await readFile(await (await saved).path(), 'utf8')).toBe(formattedJson)
+    await page.getByRole('button', { name: 'Reset' }).tap()
+    await expect(page.locator('#source')).toBeFocused()
+  })
+})
+
 test('failed cache removal reports incomplete and can be retried', async ({ page }) => {
   await prepare(page)
   await page.evaluate(() => {

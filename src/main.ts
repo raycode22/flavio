@@ -20,8 +20,10 @@ router.afterEach((to, from, failure) => {
   if (failure) return
   document.title = `${to.meta.title} · Flavio`
   if (from.matched.length) {
-    void nextTick(() => document.querySelector('main')?.focus())
-    window.scrollTo(0, 0)
+    void nextTick(() => {
+      document.querySelector('main')?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    })
   }
 })
 

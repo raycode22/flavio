@@ -2,6 +2,12 @@
 
 This [Phase 7 review](../architecture/IMPLEMENTATION-ROADMAP.md) covers local case conversion, text formatting, JSON formatting and validation, Base64 text conversion, URL component conversion and version 4 UUID generation. All six tools are available for review, not signed off. Follow the [UI/UX design specification](../product/UI-UX-DESIGN.md) for the category sidebar, responsive catalog, themes and [local mark](../../public/flavio.svg). The private package is `flavio`. Retain `civit:theme` solely for preference compatibility. App license, hosting and release remain separate decisions.
 
+## Narrow-screen acceptance probes
+
+2027-01-01 · Linux x64, Node 26.13.1/npm 11.20.0, Chromium 161.0.8219.4, loopback production preview. At 320 × 620 CSS pixels with 200% root text, native focus centered the tall main landmark: the catalog heading landed 2,114 px above the viewport after Skip and Back to catalog. Separating focus from scrolling put the heading at y = 0 after Skip and restored scrollY = 0 after return. The [keyboard regression](../../tests/shell.spec.ts) uses forced colors and follows Skip → search → JSON → catalog. With the menu open, all eight pages fit 320 px at 100% and 200% root text. Sampled token contrast in light/dark: muted on panel 6.65/9.16, selected text on selected background 10.15/10.29, control border on panel 4.04/5.86.
+
+The [offline touch regression](../../tests/offline.spec.ts) uses dark mode and the same narrow viewport and enlarged text. With Chromium permissions denied for the preview origin, Copy offered manual selection; the UTF-8 JSON download retained `café` and formatting, and Reset focused the source. These probes do not simulate actual browser zoom or establish manual accessibility, physical-device or native permission sign-off.
+
 ## Production measurements · Chromium
 
 Run `npm run build` then `node tests/measure.ts` (optional `--startup` or `--interactions`). The script serves the build on loopback, prints JSON samples and closes the browser and preview. Linux x64, Node 26.13.1/npm 11.20.0, headless Chromium 161.0.8219.4, default desktop viewport. This is diagnostic evidence, not an approved device or budget.

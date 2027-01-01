@@ -17,6 +17,10 @@ watch(() => route.fullPath, () => {
   open.value = false
   if (route.path !== '/') resetCategory()
 })
+function skipToContent() {
+  main.value?.focus({ preventScroll: true })
+  main.value?.scrollIntoView({ block: 'start' })
+}
 function closeMenu() {
   if (!open.value) return
   open.value = false
@@ -33,7 +37,7 @@ function browse(name: Category) {
 </script>
 
 <template>
-  <a class="skip" href="#main" @click.prevent="main?.focus()">Skip to content</a>
+  <a class="skip" href="#main" @click.prevent="skipToContent">Skip to content</a>
   <header @keydown.esc="closeMenu">
     <div class="wrap bar flex flex-wrap items-center">
       <RouterLink to="/" class="brand flex items-center gap-2" @click="closeMenu"><img src="/flavio.svg" alt="" width="36" height="36">Flavio</RouterLink>
