@@ -55,7 +55,10 @@ export default defineConfig({
     configurePreviewServer(server) {
       server.middlewares.use((req, _res, next) => {
         // Missing resources must not fall through to the HTML history fallback.
-        if (req.url?.startsWith('/assets/')) req.headers.accept = 'application/octet-stream'
+        const path = req.url?.split('?')[0] ?? ''
+        if (path.startsWith('/assets/') || /\.(?:js|css|webmanifest|svg|png|txt)$/i.test(path)) {
+          req.headers.accept = 'application/octet-stream'
+        }
         next()
       })
     },

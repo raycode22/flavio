@@ -38,6 +38,7 @@ Sources: [development](docs/development/DEVELOPMENT.md), [README](README.md), [t
 - [ ] OFF1–3 manual: installed icon, standalone offline restart, recovery and updates on supported devices.
 - [x] [Distribution review](docs/architecture/DEPENDENCY-AND-LICENSE-REVIEW.md#six-tool-distribution--2027-01-01): reconciled installed versions, optional records, asset copies and runtime/CSS notices. Added the missing Vite preload helper notice and a served-notice regression. Existing CLI risk disposition retained. Lint, 128 unit tests, strict build and targeted Chromium notice check passed.
 - [ ] BLOCKED publication rights: owner must confirm application license, artwork and brand rights, hosting terms and acceptance of tooling risk.
+- [x] Local preview: corrected HTTP 200 HTML for missing root resources. `npm run verify` passed (128 unit, 51 Chromium, lint, strict types and build). [Preview checks](docs/development/DEVELOPMENT.md#phase-8c--offline-distribution) confirmed 29 conditional responses and seven missing paths. Not hosting approval.
 - [ ] Authorized staging: HTTPS, CSP, MIME, direct links, missing assets, revalidation, mixed versions, rollback, privacy and full matrix; owner publication approval.
 
 ## Conditional and unselected scope

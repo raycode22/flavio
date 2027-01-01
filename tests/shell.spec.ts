@@ -88,6 +88,12 @@ test('catalog links, direct loads, refresh and unknown addresses are recoverable
   await page.getByText('← Back to catalog').click()
   await expect(page.getByRole('searchbox')).toBeVisible()
   expect((await request.get('/assets/missing.js')).status()).toBe(404)
+  for (const path of ['/missing.png?v=1', '/missing.webmanifest', '/missing-worker.js', '/assets/missing']) {
+    const response = await request.get(path, { headers: { Accept: 'text/html,*/*' } })
+    expect(response.status(), path).toBe(404)
+  }
+  await page.goto('/privacy?from=example.png')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy & data')
 })
 
 test('narrow navigation, category filter and reflow', async ({ page }) => {
