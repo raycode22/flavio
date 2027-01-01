@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { expect, test, type Page } from '@playwright/test'
 
-// A real second origin lets Chromium update its worker script without rewriting dist.
-async function withHost(run: (host: { url: string; fault: string; newer: boolean }) => Promise<void>) {
-  const host = { url: '', fault: '', newer: false }
+// A real second origin lets us change releases and observe worker requests across engines.
+async function withHost(run: (host: { url: string; fault: string; newer: boolean; assets: string[] }) => Promise<void>) {
+  const host = { url: '', fault: '', newer: false, assets: [] as string[] }
   const script = readFileSync('dist/sw.js', 'utf8')
   const html = readFileSync('dist/index.html', 'utf8')
   const entry = html.match(/\/assets\/index-[\w-]+\.css/)![0]
@@ -16,6 +16,7 @@ async function withHost(run: (host: { url: string; fault: string; newer: boolean
   const changed = script.replace(original, inventory).replace(/version = '[a-f0-9]{16}'/, `version = '${hash(inventory).slice(0, 16)}'`)
   const server = createServer((request, response) => {
     const path = request.url!
+    if (path.startsWith('/assets/')) host.assets.push(path)
     response.setHeader('Cache-Control', 'no-store')
     if (path === '/sw.js') {
       response.setHeader('Content-Type', 'text/javascript')
@@ -51,6 +52,35 @@ async function prepare(page: Page) {
   await page.getByRole('button', { name: 'Prepare offline access' }).click()
   await expect(page.getByText(/Offline status: ready/)).toBeVisible()
 }
+
+test('eviction and corruption are identified, unaffected tools work, and repair restores only missing resources', async ({ page, context }) => {
+  await withHost(async host => {
+    await page.goto(`${host.url}/privacy`)
+    await prepare(page)
+    const damaged = await page.evaluate(async () => {
+      const cache = await caches.open((await caches.keys())[0]!)
+      const urls = (await cache.keys()).map(r => new URL(r.url).pathname)
+      const missing = urls.find(url => /CaseConverter-.*\.js$/.test(url))!
+      const corrupt = urls.find(url => /TextFormatter-.*\.js$/.test(url))!
+      await cache.delete(missing)
+      await cache.put(corrupt, new Response('changed', { headers: { 'Content-Type': 'text/javascript' } }))
+      return [missing, corrupt]
+    })
+    await context.setOffline(true)
+    await page.reload()
+    await expect(page.getByText(/Offline status: incomplete/)).toBeVisible()
+    for (const path of damaged) await expect(page.getByText(/Missing or changed/)).toContainText(path)
+    await page.goto(`${host.url}/tools/uuid`)
+    await page.getByRole('button', { name: 'Generate' }).click()
+    await expect(page.locator('#result')).not.toHaveValue('')
+    await page.goto(`${host.url}/privacy`)
+    await expect(page.getByText(/Offline status: incomplete/)).toBeVisible()
+    host.assets.length = 0
+    await context.setOffline(false)
+    await prepare(page)
+    expect(host.assets.sort()).toEqual(damaged.sort())
+  })
+})
 
 test('clear from a second tab aborts in-flight installation and resets both views', async ({ page, context }) => {
   await withHost(async host => {
@@ -152,6 +182,9 @@ test('failed update keeps a usable release; successful update waits for the last
     expect(await editor.evaluate(async () => (await navigator.serviceWorker.ready).waiting?.state)).toBe('installed')
     await editor.close()
     const reopened = await context.newPage()
+    await reopened.addInitScript(() => {
+      Object.defineProperty(PerformanceNavigationTiming.prototype, 'workerStart', { get: () => 0 })
+    })
     await reopened.goto(`${host.url}/tools/uuid`)
     await expect(reopened.locator('html')).toHaveAttribute('data-release', 'next')
     await reopened.locator('.primary').click()

@@ -6,7 +6,7 @@ The tables define required checks. Phase notes link to evidence for the builds t
 
 ## Current review · six tools
 
-[Production evidence](../development/DEVELOPMENT.md#phase-8c--offline-distribution) supersedes the historical online-only observations below. OFF1–3 are mandatory for public release. Chromium automation covers preparation, verified restart and export, interrupted updates, repair and deferral while editing. It does not establish standalone installation or supported-device behavior. [Bounded preview measurements](../development/DEVELOPMENT.md#production-measurements--chromium) improve result display but leave PERF2 open for source entry. Track remaining gates in the [ledger](../../PROGRESS.md).
+[Three-engine production verification](../development/DEVELOPMENT.md#three-engine-production-verification) supersedes the historical browser availability and online-only observations below. OFF1–3 are mandatory for public release. Chromium, Firefox and WebKit automation covers preparation, verified restart and export, interrupted updates, repair and deferral while editing. It does not establish standalone installation or supported-device behavior. [Bounded preview measurements](../development/DEVELOPMENT.md#production-measurements--chromium) improve result display but leave PERF2 open for source entry. Track remaining gates in the [ledger](../../PROGRESS.md).
 
 ## Phase 8A · six-tool acceptance preparation
 

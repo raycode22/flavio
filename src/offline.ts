@@ -148,9 +148,8 @@ async function inspect(prepare: boolean) {
     const waiting = reg.waiting
     const candidate = waiting && await check(waiting, prepare ? 'repair' : 'inspect', id)
     if (prepare && !waiting) await check(active, 'repair', id)
-    // Retire previous builds only after a controlled document has booted and its full cache passes.
-    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-    const report = await check(active, navigation?.workerStart && !waiting ? 'confirm' : 'inspect', id)
+    // The worker verifies the booted client's ID and inventory; workerStart can be zero on a controlled navigation.
+    const report = await check(active, waiting ? 'inspect' : 'confirm', id)
     if (id !== generation) return
     if (active !== navigator.serviceWorker.controller) throw new Error('Controller changed')
     offlineMissing.value = report.missing

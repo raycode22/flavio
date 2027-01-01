@@ -53,11 +53,19 @@ test('browser connectivity changes do not imply or invalidate local readiness', 
 test.describe('narrow touch controls', () => {
   test.use({ viewport: { width: 320, height: 620 }, hasTouch: true, colorScheme: 'dark' })
 
-  test('offline clipboard denial preserves the full result for download', async ({ page, context }) => {
+  test('offline clipboard denial preserves the full result for download', async ({ page, context, browserName }) => {
     const fixtureJson = '["café"]'
     const formattedJson = '[\n  "café"\n]'
     await prepare(page)
-    await context.grantPermissions([], { origin: new URL(page.url()).origin })
+    if (browserName === 'chromium') {
+      await context.grantPermissions([], { origin: new URL(page.url()).origin })
+    } else {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: {
+          async writeText() { throw new DOMException('Denied', 'NotAllowedError') },
+        } })
+      })
+    }
     await context.setOffline(true)
     await page.goto('/tools/json-formatter')
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
@@ -138,12 +146,17 @@ test('explicit preparation supports closed-tab offline restart, lazy tools, expo
   expect(requests.filter(request => !allowed.has(request))).toEqual([])
 })
 
-test('the browser parses the local standalone manifest and decodes both installation icons', async ({ page }) => {
+test('the browser parses the local standalone manifest and decodes both installation icons', async ({ page, browserName }) => {
   await page.goto('/privacy')
-  const session = await page.context().newCDPSession(page)
-  const { errors, data } = await session.send('Page.getAppManifest')
-  expect(errors).toEqual([])
-  const manifest = JSON.parse(data!)
+  const link = page.locator('link[rel="manifest"]')
+  await expect(link).toHaveAttribute('href', '/manifest.webmanifest')
+  const manifest = await link.evaluate(async element => (await fetch((element as HTMLLinkElement).href)).json())
+  if (browserName === 'chromium') {
+    const session = await page.context().newCDPSession(page)
+    const { errors, data } = await session.send('Page.getAppManifest')
+    expect(errors).toEqual([])
+    expect(JSON.parse(data!)).toEqual(manifest)
+  }
   expect(manifest).toMatchObject({ name: 'Flavio local tools', short_name: 'Flavio', start_url: '/', scope: '/', display: 'standalone' })
   for (const size of [192, 512]) {
     const src = `/icon-${size}.png`
@@ -156,33 +169,4 @@ test('the browser parses the local standalone manifest and decodes both installa
     }, src)).toEqual([size, size])
   }
   await expect(page.getByText(/Installation alone does not prepare/)).toBeVisible()
-})
-
-test('eviction and corruption are identified, unaffected tools work, and repair restores only missing resources', async ({ page, context }) => {
-  await prepare(page)
-  const damaged = await page.evaluate(async () => {
-    const cache = await caches.open((await caches.keys())[0]!)
-    const urls = (await cache.keys()).map(r => new URL(r.url).pathname)
-    const missing = urls.find(url => /CaseConverter-.*\.js$/.test(url))!
-    const corrupt = urls.find(url => /TextFormatter-.*\.js$/.test(url))!
-    await cache.delete(missing)
-    await cache.put(corrupt, new Response('changed', { headers: { 'Content-Type': 'text/javascript' } }))
-    return [missing, corrupt]
-  })
-  await context.setOffline(true)
-  await page.reload()
-  await expect(page.getByText(/Offline status: incomplete/)).toBeVisible()
-  for (const path of damaged) await expect(page.getByText(/Missing or changed/)).toContainText(path)
-  await page.goto('/tools/uuid')
-  await page.getByRole('button', { name: 'Generate' }).click()
-  await expect(page.locator('#result')).not.toHaveValue('')
-  await page.goto('/privacy')
-  await context.setOffline(false)
-  const fetched: string[] = []
-  context.on('request', request => {
-    if (request.serviceWorker() && request.url().includes('/assets/')) fetched.push(new URL(request.url()).pathname)
-  })
-  await page.getByRole('button', { name: 'Prepare offline access' }).click()
-  await expect(page.getByText(/Offline status: ready/)).toBeVisible()
-  expect(fetched.sort()).toEqual(damaged.sort())
 })
