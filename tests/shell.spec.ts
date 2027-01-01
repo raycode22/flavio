@@ -1,5 +1,22 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { tools } from '../src/catalog'
+
+test('the static distribution serves runtime, stylesheet and injected helper notices', async ({ request }) => {
+  const notices = await (await request.get('/third-party-licenses.txt')).text()
+  for (const name of ['@vue/reactivity', '@vue/runtime-core', '@vue/runtime-dom', '@vue/shared', 'vue-router']) {
+    const license = await readFile(`node_modules/${name}/LICENSE`, 'utf8')
+    expect(notices).toContain(license.trim())
+    expect(notices).toContain(`## ${name} - `)
+  }
+  const css = await request.get('/tailwind-license.txt')
+  expect(await css.text()).toBe(await readFile('node_modules/tailwindcss/LICENSE', 'utf8'))
+  const helper = await request.get('/vite-license.txt')
+  const core = await readFile('node_modules/vite/LICENSE.md', 'utf8')
+  const notice = await helper.text()
+  expect(notice).toContain('Copyright (c) 2019-present, VoidZero Inc. and Vite contributors')
+  expect(notice.trim()).toBe(core.split('\n# Licenses of bundled dependencies')[0]?.trim())
+})
 
 test('keyboard discovery, recovery and a local-only production shell', async ({ page, baseURL }) => {
   const requests: string[] = []

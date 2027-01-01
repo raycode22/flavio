@@ -10,7 +10,14 @@ export default defineConfig({
   plugins: [vue(), tailwind(), {
     name: 'static-assets',
     generateBundle() {
-      // Vite's module inventory doesn't include Tailwind's generated stylesheet.
+      // The module inventory omits Vite's injected preload helper and Tailwind CSS.
+      const viteLicense = readFileSync('node_modules/vite/LICENSE.md', 'utf8')
+      const boundary = viteLicense.indexOf('# Licenses of bundled dependencies')
+      if (boundary < 1) throw new Error('Review the Vite core license before distribution')
+      this.emitFile({
+        type: 'asset', fileName: 'vite-license.txt',
+        source: viteLicense.slice(0, boundary).trimEnd() + '\n',
+      })
       this.emitFile({
         type: 'asset', fileName: 'tailwind-license.txt',
         source: readFileSync('node_modules/tailwindcss/LICENSE', 'utf8'),

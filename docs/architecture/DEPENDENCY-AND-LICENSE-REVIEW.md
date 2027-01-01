@@ -1,4 +1,14 @@
-# Dependency and license review · Phase 2
+# Dependency and license review
+
+## Six-tool distribution · 2027-01-01
+
+The [manifest](../../package.json) matches the [lock](../../package-lock.json) root for dependencies, dev dependencies and engines. `npm ls --all` passed; 203 installed package records match versions, 37 absent records are optional. Of 240 non-root records, MIT 189, Apache-2.0 19, MPL-2.0 12, ISC 7, BSD-2-Clause 7, BlueOak-1.0.0 3, BSD-3-Clause 2 and 0BSD 1. These counts are not a list of distributed packages.
+
+- Ship the entire static build. [Browser checks](../../tests/shell.spec.ts) compare `third-party-licenses.txt` with the installed Vue 3.5.48 reactivity, runtime-core, runtime-dom and shared modules and vue-router 5.7.7. Include `tailwind-license.txt` for Tailwind 4.3.5 CSS and `vite-license.txt` for Vite 8.4.6 core preload code injected into the entry. All three are MIT notices. The [build](../../vite.config.ts) stops for review if the Vite core boundary disappears.
+- The JSON and distribution workers use local sources and browser APIs. No external fonts, codec binaries, bundled browser, component kit or Workbox. The manifest, two installation PNGs and SVG matched [local files](../../public) byte for byte. This does not establish ownership.
+- Local check used Node 26.13.1/npm 11.20.0. Repeat with the pinned toolchain before release. Retain the [npm tooling disposition](../development/NPM-AUDIT.md); no new advisory clearance. Owner confirmation of application licensing, artwork and brand rights, host terms and approval to distribute remains required.
+
+## Phase 2 experiment
 
 Disposable npm resolution observed on the probe host, 2026-12-29. **Not a production manifest, license grant or security clearance.** Package dates are release activity signals from registry metadata, not support guarantees. [Technical validation](TECHNICAL-VALIDATION.md) records the environment and measured trade-offs.
 

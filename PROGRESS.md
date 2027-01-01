@@ -35,7 +35,8 @@ Sources: [development](docs/development/DEVELOPMENT.md), [README](README.md), [t
 - [ ] BLOCKED PERF1–2: no approved budgets/reference devices. Dense source entry still stalls 1.38–1.54 s. CSS probes, temporary read-only layout and a non-equivalent plaintext div did not establish a safe editor replacement. See [measurements](docs/development/DEVELOPMENT.md#production-measurements--chromium). Need physical typing, IME, paste and selection evidence.
 - [ ] UI1–2 / UX1–4 / WEB1: keyboard, focus, announcements, WCAG 2.2 AA, motion, contrast, themes, 320 px, 200% zoom, touch, real permissions and reopened downloads across approved browsers, real Safari and physical Android/iOS.
 - [ ] OFF1–3 manual: installed icon, standalone offline restart, recovery and updates on supported devices.
-- [ ] Reconcile lock, runtime notices, assets and tooling advisory disposition; confirm distribution license and branding rights.
+- [x] [Distribution review](docs/architecture/DEPENDENCY-AND-LICENSE-REVIEW.md#six-tool-distribution--2027-01-01): reconciled installed versions, optional records, asset copies and runtime/CSS notices. Added the missing Vite preload helper notice and a served-notice regression. Existing CLI risk disposition retained. Lint, 128 unit tests, strict build and targeted Chromium notice check passed.
+- [ ] BLOCKED publication rights: owner must confirm application license, artwork and brand rights, hosting terms and acceptance of tooling risk.
 - [ ] Authorized staging: HTTPS, CSP, MIME, direct links, missing assets, revalidation, mixed versions, rollback, privacy and full matrix; owner publication approval.
 
 ## Conditional and unselected scope
