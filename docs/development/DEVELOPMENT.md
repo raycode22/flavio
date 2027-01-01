@@ -2,6 +2,26 @@
 
 This [Phase 7 review](../architecture/IMPLEMENTATION-ROADMAP.md) covers local case conversion, text formatting, JSON formatting and validation, Base64 text conversion, URL component conversion and version 4 UUID generation. All six tools are available for review, not signed off. Follow the [UI/UX design specification](../product/UI-UX-DESIGN.md) for the category sidebar, responsive catalog, themes and [local mark](../../public/flavio.svg). The private package is `flavio`. Retain `civit:theme` solely for preference compatibility. App license, hosting and release remain separate decisions.
 
+## Production measurements · Chromium
+
+Run `npm run build` then `node tests/measure.ts` (optional `--startup` or `--interactions`). The script serves the build on loopback, prints JSON samples and closes the browser and preview. Linux x64, Node 26.13.1/npm 11.20.0, headless Chromium 161.0.8219.4, default desktop viewport. This is diagnostic evidence, not an approved device or budget.
+
+At `b03c8a8`, five fresh contexts gave the following ranges. Times run from navigation start through observing a visible, enabled field; bytes sum Resource Timing `transferSize` including navigation as observed then, not a packet capture. No startup long tasks observed.
+
+| Visit | ms | bytes | scripts |
+| --- | ---: | ---: | ---: |
+| Cold search | 68–109 | 49,112 | 1 |
+| Reload search | 43–73 | 1,200 | 1 |
+| First direct TXT2 with warm shell | 38–62 | 6,254 | 3 |
+| Reload TXT2 | 32–38 | 2,100 | 3 |
+| New offline tab, TXT2 | 60–67 | 0 | 3 |
+
+Explicit preparation through visible readiness took 214–221 ms; 21 cache entries including inventory, 215,616 decoded body bytes, estimated origin usage 245,277 bytes. The browser tests separately check lazy view identities and offline operations.
+
+For interactions the harness repeats five cycles per fixture on one page. TXT1/TXT2 use the 100,000-byte ASCII generator below with 100 or 12,500 lines. DEV1 uses a 100,000-byte flat numeric array, immediately cancels, then retries. Source assignment and input dispatch to next frame is separate from click to observed result. Long tasks cover source through two frames after readiness. Each cycle downloads, appends a key, checks invalidation, resets and checks worker termination and URL revocation. CDP samples main-realm JS heap after render and after forced collection on reset, **not** peak process, worker or native layout memory.
+
+Before bounding previews, 12,500-line source updates took 1,336–1,577 ms and action to result 98–1,127 ms; 100-line cases stayed under 20 ms each. Long tasks reached 1,576 ms. DEV1 completed after cancellation and retry in under 100 ms. The probe is synthetic, not a native paste, typing-speed or assistive-technology test.
+
 ## Phase 7 review
 
 **2026-12-30 · `1e332c45cc18d3f64b3f69329d3e8b366376ce82` · Fedora 45 x64.** Independently checked the 31 single-file commits since `e015f54`. The [catalog](../../src/catalog.ts) exposes six Available routes, no Upcoming entries, two Text Tools and four Coding Tools. All tools is an aggregate, not an eighth category. Five empty filters have no routes or loaders.

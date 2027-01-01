@@ -29,7 +29,7 @@ Sources: [catalog](docs/product/TOOL-CATALOG.md), [journeys](docs/product/USER-W
 Sources: [development](docs/development/DEVELOPMENT.md), [README](README.md), [technical validation](docs/architecture/TECHNICAL-VALIDATION.md), [dependency review](docs/architecture/DEPENDENCY-AND-LICENSE-REVIEW.md), [tooling review](docs/development/NPM-AUDIT.md) and roadmap public release blockers.
 
 - [x] Recheck lint, unit, strict types, build and production browser suite; record environment and differences from locked baseline.
-- [ ] PERF1: cold/warm transfer, usable search/tool, lazy isolation, offline bytes, storage and timing.
+- [x] PERF1 local baseline and PERF2/JOB1 probe: [method and results](docs/development/DEVELOPMENT.md#production-measurements--chromium). `npm run verify` passed (128 unit, 45 Chromium); `node tests/measure.ts` completed five cold/warm/offline profiles and 25 transform/edit/download/reset cycles. No tracked worker or object URL left active on reset. Short-line stalls reproduced. Approved reference baseline and budgets still needed.
 - [ ] PERF2 / JOB1: repeated large input, long tasks, memory, cancellation, reset and cleanup; responsive controls under approved budgets. Open: short-line stalls.
 - [ ] UI1–2 / UX1–4 / WEB1: keyboard, focus, announcements, WCAG 2.2 AA, motion, contrast, themes, 320 px, 200% zoom, touch, real permissions and reopened downloads across approved browsers, real Safari and physical Android/iOS.
 - [ ] OFF1–3 manual: installed icon, standalone offline restart, recovery and updates on supported devices.
