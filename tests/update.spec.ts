@@ -30,8 +30,8 @@ async function withHost(run: (host: { url: string; fault: string; newer: boolean
       response.on('close', () => { host.fault = '' })
     } else if (host.fault === 'interrupt' && path === '/icon-512.png') {
       response.writeHead(503).end()
-    } else if (/^\/(assets\/[\w.-]+\.(js|css)|icon-(192|512)\.png|flavio\.svg|manifest\.webmanifest)$/.test(path)) {
-      const types: Record<string, string> = { js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json' }
+    } else if (/^\/(assets\/[\w.-]+\.(js|css)|icon-(192|512)\.png|flavio\.svg|manifest\.webmanifest|(?:fluent-license|third-party-licenses|tailwind-license|vite-license)\.txt)$/.test(path)) {
+      const types: Record<string, string> = { js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json', txt: 'text/plain' }
       response.setHeader('Content-Type', types[path.split('.').pop()!]!)
       response.end(readFileSync(`dist${path === '/assets/next.css' ? entry : path}`))
     } else response.writeHead(404).end()

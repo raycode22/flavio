@@ -17,7 +17,7 @@ The differentiator is the combination of a searchable catalog, predictable input
 | Gate | User outcome | Scope |
 | --- | --- | --- |
 | MVP · internal evaluation | Find, run, inspect, copy or save and clear a local text operation on desktop and mobile | First three tools in the [catalog](TOOL-CATALOG.md), shared MVP requirements below. No installation or offline readiness claim. |
-| Initial public release · cumulative | Use all six tools from a direct link or catalog and revisit the prepared toolbox offline | MVP plus three developer tools, offline setup, installation where supported, cache controls and update recovery. No file import or optional engines required. |
+| Initial public release · cumulative | Use the six baseline tools and two owner-selected additions from a direct link or catalog and revisit the prepared toolbox offline | MVP plus three developer tools, QR generation and metric length conversion, offline setup, installation where supported, cache controls and update recovery. No file import or optional engines required. |
 | Post-launch | Repeat common tasks and process selected files locally | Evaluate Should Have items in catalog order. Introduce file handling with the first file tool, not ahead of it. |
 | Long term | Handle more specialized media, workflows and native files where justified | Could Have candidates only after compatibility, maintenance, privacy and distribution review. |
 
@@ -29,7 +29,7 @@ Each ID below maps to an observable check in [acceptance criteria](ACCEPTANCE-CR
 
 | ID | User requirement |
 | --- | --- |
-| UX1 | Browse the seven [catalog categories](TOOL-CATALOG.md#sidebar-categories), identify categories with no available tools and search locally by name, category or alias, ignoring case and surrounding spaces. Show short descriptions, a resettable no-match state, stable tool links and working browser history. Never publish placeholder tools. |
+| UX1 | Browse the eight [catalog categories](TOOL-CATALOG.md#sidebar-categories), identify categories with no available tools and search locally by name, category or alias, ignoring case and surrounding spaces. Show short descriptions, a resettable no-match state, stable tool links and working browser history. Never publish placeholder tools. |
 | UX2 | On one screen show the purpose, processing location, labeled input or generator, relevant settings, primary action, distinct result and reset. Permit editing and rerunning without re-entry. Never present an old result as current after input, option changes or failure. |
 | UX3 | Display text literally. Copy only on request, confirm only actual success and offer selectable output if clipboard access fails. Offer a user-initiated, correctly labeled local download with a safe suggested name and matching extension. Clear resets input, settings, result and errors. Do not overwrite source files. |
 | UX4 | Explain invalid, empty or unsupported input next to the affected control, preserve editable input and suggest recovery. Never send input elsewhere when a capability is missing. Keep navigation usable after failure. |
@@ -47,7 +47,7 @@ Each ID below maps to an observable check in [acceptance criteria](ACCEPTANCE-CR
 
 | ID | User requirement |
 | --- | --- |
-| OFF1 | First acquisition needs a connection. Explain setup, report progress truthfully and distinguish online status from local readiness. Let users prepare the shell, local assets and all six small tools. Mark ready only after required resources are available; support offline reload and direct navigation. |
+| OFF1 | First acquisition needs a connection. Explain setup, report progress truthfully and distinguish online status from local readiness. Let users prepare the shell, local assets and all eight selected tools. Mark ready only after required resources are available; support offline reload and direct navigation. |
 | OFF2 | Offer PWA installation instructions where supported, with local icons and working standalone launch. Installation must be optional and must not imply resources are cached. Continue in a browser if installation is unavailable. |
 | OFF3 | Show available and missing resources, storage information when available, and retry or removal controls. Handle interruption, quota denial and eviction without false readiness. Offer updates without discarding active work; retain a usable version on failed update and retire obsolete resources after successful transition. |
 

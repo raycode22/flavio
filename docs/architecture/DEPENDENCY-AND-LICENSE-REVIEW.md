@@ -1,5 +1,13 @@
 # Dependency and license review
 
+## Eight-tool distribution · 2027-01-02
+
+The owner-selected QR tool adds `uqr` 0.1.3 (MIT) as a lazy browser dependency. `jsqr` 1.4.0 (Apache-2.0) is development-only and independently scans the downloaded PNG in browser tests; no decoder ships in the application. Existing Vue, router, build and test versions are unchanged. This local checkpoint does not claim a fresh registry/advisory or maintenance review.
+
+Fluent 24 Regular paths are stored in [icons](../../src/icons.ts), whose provenance comment records `@iconify-json/fluent` 1.2.63. [The Microsoft MIT notice](../../public/fluent-license.txt) is copied into the distribution; there is no icon network request. The build-generated dependency notice now contains the installed `uqr` license alongside the Vue/router notices. Browser tests compare these texts to local license files. The offline inventory includes all four notices: dependency, Tailwind, Vite and Fluent.
+
+The local validation environment remains Node 26.13.1/npm 11.20.0, not the pinned release toolchain. App license, artwork/brand rights, host terms, tooling-risk acceptance and publication remain owner decisions. The counts and distribution description below belong to the older six-tool lock/build and must not be reused as an inventory of this checkpoint.
+
 ## Six-tool distribution · 2027-01-01
 
 The [manifest](../../package.json) matches the [lock](../../package-lock.json) root for dependencies, dev dependencies and engines. `npm ls --all` passed; 203 installed package records match versions, 37 absent records are optional. Of 240 non-root records, MIT 189, Apache-2.0 19, MPL-2.0 12, ISC 7, BSD-2-Clause 7, BlueOak-1.0.0 3, BSD-3-Clause 2 and 0BSD 1. These counts are not a list of distributed packages.

@@ -4,7 +4,7 @@ import { tools } from '../src/catalog'
 
 test('the static distribution serves runtime, stylesheet and injected helper notices', async ({ request }) => {
   const notices = await (await request.get('/third-party-licenses.txt')).text()
-  for (const name of ['@vue/reactivity', '@vue/runtime-core', '@vue/runtime-dom', '@vue/shared', 'vue-router']) {
+  for (const name of ['@vue/reactivity', '@vue/runtime-core', '@vue/runtime-dom', '@vue/shared', 'vue-router', 'uqr']) {
     const license = await readFile(`node_modules/${name}/LICENSE`, 'utf8')
     expect(notices).toContain(license.trim())
     expect(notices).toContain(`## ${name} - `)
@@ -16,6 +16,8 @@ test('the static distribution serves runtime, stylesheet and injected helper not
   const notice = await helper.text()
   expect(notice).toContain('Copyright (c) 2019-present, VoidZero Inc. and Vite contributors')
   expect(notice.trim()).toBe(core.split('\n# Licenses of bundled dependencies')[0]?.trim())
+  const icons = await request.get('/fluent-license.txt')
+  expect(await icons.text()).toBe(await readFile('public/fluent-license.txt', 'utf8'))
 })
 
 test('keyboard discovery, recovery and a local-only production shell', async ({ page, baseURL }) => {
@@ -79,13 +81,18 @@ test('catalog links, direct loads, refresh and unknown addresses are recoverable
     await expect(page).toHaveURL(tool.route)
     await page.reload()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(tool.name)
-    await expect(page.getByLabel('Result', { exact: true })).toHaveValue('')
-    await expect(page.getByRole('button', { name: 'Copy' })).toBeDisabled()
-    await page.getByText('← Back to catalog').click()
+    if (tool.id === 'CODE1') {
+      await expect(page.getByRole('button', { name: 'Download PNG' })).toBeDisabled()
+      await expect(page.locator('canvas')).toBeHidden()
+    } else {
+      await expect(page.getByLabel('Result', { exact: true })).toHaveValue('')
+      await expect(page.getByRole('button', { name: 'Copy', exact: true })).toBeDisabled()
+    }
+    await page.getByRole('link', { name: 'Back to catalog' }).click()
   }
   await page.goto('/tools/missing')
   await expect(page.getByRole('heading')).toHaveText('Page not found')
-  await page.getByText('← Back to catalog').click()
+  await page.getByRole('link', { name: 'Back to catalog' }).click()
   await expect(page.getByRole('searchbox')).toBeVisible()
   expect((await request.get('/assets/missing.js')).status()).toBe(404)
   for (const path of ['/missing.png?v=1', '/missing.webmanifest', '/missing-worker.js', '/assets/missing']) {
@@ -104,9 +111,21 @@ test('narrow navigation, category filter and reflow', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(menu).toBeFocused()
   await menu.click()
+  const filters = page.getByRole('button', { name: /^Categories:/ })
+  const group = page.getByRole('group', { name: 'Categories' })
+  await expect(group).toBeHidden()
+  await filters.press('Enter')
+  await expect(group).toBeVisible()
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await page.keyboard.press('Escape')
+  await expect(filters).toBeFocused()
+  await expect(group).toBeHidden()
+  await filters.click()
   const text = page.getByRole('button', { name: 'Text Tools', exact: true })
   await text.press('Space')
-  await expect(text).toBeFocused()
+  await expect(filters).toBeFocused()
+  await expect(filters).toHaveAttribute('aria-expanded', 'false')
+  await expect(group).toBeHidden()
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByRole('listitem')).toHaveCount(2)
   await menu.click()
@@ -178,7 +197,7 @@ test('denied storage leaves controls usable and never reports successful deletio
   page.once('dialog', dialog => dialog.accept())
   await page.getByText('Clear all Flavio data').click()
   await expect(page.getByRole('status')).toContainText('Could not clear')
-  await page.getByText('← Back to catalog').click()
+  await page.getByRole('link', { name: 'Back to catalog' }).click()
   await page.getByRole('searchbox').fill('guid')
   await expect(page.getByRole('listitem')).toHaveCount(1)
 })
@@ -200,19 +219,19 @@ test('category order, placement and empty filters stay local and preserve the qu
   const group = page.getByRole('group', { name: 'Categories' })
   const buttons = group.getByRole('button')
   const labels = ['All tools', 'Image Tools', 'Video and Music/Audio Tools', 'Text Tools',
-    'PDF Tools', 'Coding Tools', 'Security Tools', 'QR & Barcode Tools']
+    'PDF Tools', 'Coding Tools', 'Security Tools', 'QR & Barcode Tools', 'Math & Conversion']
   await expect(buttons).toHaveCount(labels.length)
   for (const [index, label] of labels.entries()) {
     await expect(buttons.nth(index)).toHaveAccessibleName(label)
   }
-  await expect(group.locator('.count')).toHaveText(['6', '0', '0', '2', '0', '4', '0', '0'])
+  await expect(group.locator('.count')).toHaveText(['8', '0', '0', '2', '0', '4', '0', '1', '1'])
   const main = page.getByRole('main')
   const search = page.getByRole('searchbox')
   const requests: string[] = []
   page.on('request', request => requests.push(request.url()))
   const historyLength = await page.evaluate(() => history.length)
   await search.fill('minify')
-  for (const label of labels.filter(name => !['All tools', 'Text Tools', 'Coding Tools'].includes(name))) {
+  for (const label of ['Image Tools', 'Video and Music/Audio Tools', 'PDF Tools', 'Security Tools']) {
     const button = group.getByRole('button', { name: label, exact: true })
     await button.press('Enter')
     await expect(button).toBeFocused()
@@ -233,7 +252,7 @@ test('category order, placement and empty filters stay local and preserve the qu
   await group.getByRole('button', { name: 'Image Tools' }).click()
   await main.getByRole('button', { name: 'Clear search and filters' }).click()
   await expect(search).toBeFocused()
-  await expect(main.getByRole('listitem')).toHaveCount(6)
+  await expect(main.getByRole('listitem')).toHaveCount(tools.length)
   expect(await page.evaluate(() => history.length)).toBe(historyLength)
   expect(requests).toEqual([])
 })
@@ -241,7 +260,7 @@ test('category order, placement and empty filters stay local and preserve the qu
 test('category sidebar combines with search and opens a category from another page', async ({ page }) => {
   await page.goto('/')
   const sidebar = page.getByRole('complementary', { name: 'Browse tools' })
-  const coding = sidebar.getByRole('button', { name: 'Coding Tools' })
+  const coding = sidebar.getByRole('button', { name: 'Coding Tools', exact: true })
   const search = page.getByRole('searchbox')
   await expect(sidebar.getByRole('link')).toHaveCount(0)
   await search.fill('  TrIm  ')
@@ -251,7 +270,7 @@ test('category sidebar combines with search and opens a category from another pa
   await expect(search).toHaveValue('  TrIm  ')
   await expect(page.getByRole('heading', { name: 'No matching tools' })).toBeVisible()
   await page.getByRole('button', { name: 'Clear search and filters' }).click()
-  await expect(sidebar.getByRole('button', { name: 'All tools' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(sidebar.getByRole('button', { name: 'All tools', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(search).toBeFocused()
   await page.getByRole('link', { name: /Case converter/ }).click()
   await coding.click()
@@ -259,6 +278,7 @@ test('category sidebar combines with search and opens a category from another pa
   await expect(page.getByRole('heading', { name: 'Coding Tools' })).toBeVisible()
   await expect(page.getByRole('listitem')).toHaveCount(4)
   await page.setViewportSize({ width: 320, height: 680 })
+  await page.getByRole('button', { name: 'Categories: Coding Tools', exact: true }).click()
   await expect(coding).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('listitem')).toHaveCount(4)
 })
@@ -299,7 +319,7 @@ test('long names reflow with enlarged text and reduced motion removes card movem
   const card = page.getByRole('link', { name: /Case converter/ })
   await card.hover()
   await expect(card).toHaveCSS('transition-duration', '0s')
-  await expect(card.locator('.category span').last()).toHaveCSS('transform', 'none')
+  await expect(card.locator('.forward')).toHaveCSS('transform', 'none')
   const title = page.getByRole('heading', { level: 3 }).first()
   await title.evaluate(el => { el.textContent = 'Long tool name ' + 'unbroken'.repeat(12) })
   for (const width of [1280, 640, 320]) {
@@ -324,7 +344,7 @@ test('long names reflow with enlarged text and reduced motion removes card movem
 test('Back and Forward restore destinations without restoring catalog filters', async ({ page }) => {
   await page.goto('/')
   const search = page.getByRole('searchbox')
-  const coding = page.getByRole('button', { name: 'Coding Tools' })
+  const coding = page.getByRole('button', { name: 'Coding Tools', exact: true })
   await coding.click()
   await search.fill('  JSON formatter  ')
   await expect(page.getByRole('main').getByRole('status')).toHaveText('1 tool')
@@ -333,7 +353,7 @@ test('Back and Forward restore destinations without restoring catalog filters', 
   await page.goBack()
   await expect(page).toHaveURL('/')
   await expect(search).toHaveValue('')
-  await expect(page.getByRole('button', { name: 'All tools' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'All tools', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('listitem')).toHaveCount(tools.length)
   await page.goForward()
   await expect(page).toHaveURL('/tools/json-formatter')

@@ -1,12 +1,12 @@
 {
   "name": "Flavio local tools",
   "short_name": "Flavio",
-  "description": "Private, local-first text and developer tools.",
+  "description": "Local tools for text, coding, QR images and unit conversion.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#faf8f1",
-  "theme_color": "#163b91",
+  "background_color": "#f5f5f5",
+  "theme_color": "#0f6cbd",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }

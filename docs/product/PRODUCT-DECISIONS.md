@@ -2,6 +2,10 @@
 
 **Status:** Phase 1 scope accepted. The owner confirmed **Flavio** as the official name; Civit in historical evidence refers to the earlier working name. See the [PRD](PRODUCT-REQUIREMENTS.md) for normative requirements and the [index](../../INDEX.md) for document ownership.
 
+## Current owner direction · 2027-01-02
+
+The owner approved continuing product development, adding tools and applying a Fluent 2-inspired, inclusive UI with locally bundled Fluent icons. Deployment concerns are deferred, and crucial release decisions remain with the owner. CODE1 (QR generation) and MATH1 (metric length conversion) are selected and implemented in the eight-tool preview. This supersedes the earlier recommendation to defer them until after launch; it does not select file, media, PDF, history, desktop or external-integration scope. The baseline six launch tools retain their contracts, and shared privacy, offline and accessibility checks also apply to the two additions. No publication approval or manual acceptance is implied.
+
 ## Evidence and established constraints
 
 - Phase 0 and the Phase 1 inspection of `main` at `6ebe8c7` found only the tracked [Flavio overview](../../README.md). It expresses an online, offline and cross-platform toolbox goal. No existing tool behavior, build, technical baseline, license file or migration contract was found.

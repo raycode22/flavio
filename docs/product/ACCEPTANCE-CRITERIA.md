@@ -101,6 +101,15 @@ For large results verify a labeled partial preview (up to 512 line breaks or 32,
 | ENG1 | B, P | In a clean profile, no optional engine downloads until requested. Distinguish unsupported codec from missing engine. Interrupt, retry, reopen cached operation offline and remove the engine. Status tracks each transition; base tools remain usable. |
 | EXT1 | S, M | Inspect traffic before consent and after refusal: no third-party request. Review destination, data, purpose and limits before accepting. Only the declared transfer occurs; a second transfer needs new consent. Block the provider and verify core tools still work. |
 
+## Selected addition checks
+
+CODE1 and MATH1 are selected for the eight-tool preview; the other candidates remain unselected. Automated evidence is recorded in the [current checkpoint](../development/DEVELOPMENT.md#eight-tool-preview--2027-01-02), not a physical-device or manual release sign-off.
+
+| ID | Method | Pass condition |
+| --- | --- | --- |
+| CODE1 | F, B | Independently scan the downloaded PNG for `Flavio café` and Unicode/line-break payloads; exact text returns. Accept 2,331 UTF-8 bytes and reject 2,332, including multibyte cases, without truncation. Exercise blank/incomplete Unicode, edits/reset, canvas/export denial and fresh offline generation/export. |
+| MATH1 | F, B | Convert 1.25 km to 1250 m and 125000 cm, then back. Show units and the exact/no-rounding policy. Invalidate on source, unit and swap changes. Reject ambiguous/nonnumeric/over-limit input, preserve edits, export zero, and reset to km/m defaults. Reopen and export offline. |
+
 ## Candidate checks · not launch commitments
 
 | ID | Method | Pass condition if selected |
@@ -110,9 +119,7 @@ For large results verify a labeled partial preview (up to 512 line breaks or 32,
 | BATCH1 | P, B | Queue two valid files, one invalid and one to cancel. Stay within the approved concurrency bound. Both valid outputs download separately. Correct and retry the failed item without rerunning successes. |
 | FLOW1 | F, S | Pass a resized image to a compatible converter only after confirmation. An incompatible destination is unavailable. Fail the second operation; the prior result remains exportable until the flow is ended, then both are cleared. |
 | DESK1 | B, S, M | Compare launch fixtures with the standalone web build. Launch desktop without a network, deny file access and verify recovery. Confirm native operations are restricted to selected files and permitted actions; the web build works without the wrapper. |
-| CODE1 | F, B | Independently scan the downloaded QR image for `Flavio café`; the same text returns. Over-capacity input is rejected without truncation. |
 | SEC1 | F, S | Compare a known file with a published SHA-256 test vector. Matching and altered expected digests produce distinct outcomes. Invalid digest length is rejected; no claim of authenticity appears. |
-| MATH1 | F | Convert 1.25 km to 1,250 m and 125,000 cm; convert back. Report units and display rounding policy. Reject nonnumeric input. |
 | IMG1 | F, B, P | Resize a 400×200 static image to width 100 with lock on; reopen at 100×50. Check exported bytes match the selected format, both sizes are reported and loss of transparency is disclosed before export. Exercise two supported quality settings. |
 | PDF1 | F, S | Merge labeled pages B then A and reopen in that order. Export page 2 alone and see A. Reject out-of-range and unsupported protected inputs without partial results. |
 | AUD1 | B, P | Inspect a known-duration clip, select an interval and replay the export. Compare its endpoints with the declared tolerance for that codec pair. Refuse an unsupported pair before processing. |

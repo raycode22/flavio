@@ -37,7 +37,7 @@ test('Coding Tools aliases open a fresh UUID generator; native generation stays 
     } })
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Coding Tools' }).click()
+  await page.getByRole('button', { name: 'Coding Tools', exact: true }).click()
   const card = page.getByRole('link', { name: /Available.*UUID generator/ })
   for (const alias of ['GUID', 'random ID']) {
     await page.getByRole('searchbox').fill(alias)

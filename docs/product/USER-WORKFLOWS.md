@@ -2,6 +2,12 @@
 
 Read with the [tool catalog](TOOL-CATALOG.md) and [verification cases](ACCEPTANCE-CRITERIA.md). The first four journeys cover the public product. Later journeys apply only when their capabilities ship.
 
+## Selected additions · QR and length
+
+**CODE1:** Search for **qrcode** or open **QR & Barcode Tools** (expand **Categories** on a narrow screen). Enter `Flavio café`, choose **Generate QR code**, inspect the preview and select **Download PNG**. Scan the saved image independently to recover the exact text. Links are data, never opened. Keep within 2,331 UTF-8 bytes; some characters need several bytes. An error preserves the source. Editing or Reset makes the old image unavailable. Prepare offline while connected to reopen this route and generate/export without a connection.
+
+**MATH1:** Open **Math & Conversion → Length converter**. Enter `1.25`, choose km to m and **Convert** to see `1250 m`; choosing cm clears that result until another conversion yields `125000 cm`. **Swap units** exchanges the selectors, not the input. Enter `125000` after swapping cm to km to return to `1.25 km`. Results are exact, without rounding or grouping commas. Copy or download the result before leaving. Correct rejected negative, comma-formatted or nonnumeric input in place. Reset clears everything and restores km to m.
+
 ## 1. Find and clean a note on a phone · MVP
 
 **Covers UX1, UX2, UX3, TXT1, TXT2, UI1, UI2.** Start at the catalog without signing in. Search for “trim” or open **Text Tools**. Open the formatter, paste the note, run it and compare the separate result with the original. Copy or download the complete result. If copying is denied, select the text manually for a complete preview or download it when the preview is partial. Reset to remove both panes and restore defaults.

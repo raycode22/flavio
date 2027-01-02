@@ -32,7 +32,7 @@ test('names, categories and shared aliases match in catalog order', () => {
 test('working entries exclude previews and resolve only the selected view', async () => {
   const first = vi.fn(async () => ({ default: { name: 'First' } }))
   const second = vi.fn(async () => ({ default: { name: 'Second' } }))
-  const fixture = { category: 'Text', mark: 'T', aliases: [], description: 'Test only', availability: 'Available' } as const
+  const fixture = { category: 'Text', mark: 'text-font', aliases: [], description: 'Test only', availability: 'Available' } as const
   const entries: Tool[] = [
     ...tools,
     { ...fixture, id: 'C', name: 'Preview', route: '/tools/preview', availability: 'Upcoming' },
@@ -40,7 +40,7 @@ test('working entries exclude previews and resolve only the selected view', asyn
     { ...fixture, id: 'B', name: 'Second', route: '/tools/second', view: second },
   ]
   const routes = discoverable(entries).map(toolRoute)
-  expect(routes.map(route => route.name)).toEqual(['TXT1', 'TXT2', 'DEV1', 'DEV2', 'DEV3', 'DEV4', 'A', 'B'])
+  expect(routes.map(route => route.name)).toEqual(['TXT1', 'TXT2', 'DEV1', 'DEV2', 'DEV3', 'DEV4', 'CODE1', 'MATH1', 'A', 'B'])
   const router = createRouter({ history: createMemoryHistory(), routes })
   expect(first).not.toHaveBeenCalled()
   await router.push('/tools/first')

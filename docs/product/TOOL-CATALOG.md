@@ -14,13 +14,14 @@ This is the scope list, not a list of implemented tools. Each row has a matching
 | PDF Tools | None yet | — |
 | Coding Tools | DEV1, DEV2, DEV3, DEV4 | — |
 | Security Tools | None yet | — |
-| QR & Barcode Tools | None yet | — |
+| QR & Barcode Tools | CODE1 | — |
+| Math & Conversion | MATH1 | — |
 
-The five empty categories have no cards or routes. The post-launch and long-term candidates below do not populate them.
+The four empty categories have no cards or routes. The remaining post-launch and long-term candidates below do not populate them.
 
 ## Must Have · launch tools
 
-The internal MVP has three tools. The initial public release has six total. They accept typed or pasted text, except the generator. All return selectable text and a UTF-8 text download, with a JSON download for formatted JSON. No file importer, engine, network lookup or history is necessary.
+The internal MVP has three tools. The baseline public scope has six, extended to eight by the owner's selection below. The original six accept typed or pasted text, except the UUID generator. They return selectable text and a UTF-8 text download, with a JSON download for formatted JSON. No file importer, engine, network lookup or history is necessary.
 
 | ID | Gate · category | Tool and search aliases | Input → expected result and limits |
 | --- | --- | --- | --- |
@@ -33,15 +34,22 @@ The internal MVP has three tools. The initial public release has six total. They
 
 For text transformations, an empty source needs an actionable message rather than a successful run. Showing, copying and downloading literal results must not execute them. Whitespace significant to an operation must not be silently trimmed by the shared interface.
 
-## Should Have · post-launch, in proposed order
+## Owner-selected additions · implemented in the preview
+
+Shared launch safeguards and offline preparation apply to both additions. Their selection does not imply release acceptance.
+
+| ID | Category · route · aliases | Input and output contract |
+| --- | --- | --- |
+| CODE1 | QR & Barcode Tools · `/tools/qr-code` · qrcode, square code, png | Nonblank text up to 2,331 UTF-8 bytes, preserving spaces and line breaks, becomes a black-on-white QR preview and `flavio-qr.png`. Reject incomplete Unicode and over-capacity payloads without truncation. Medium error correction and a four-module quiet zone. Links remain inert. Editing/reset clears the preview; unsupported canvas/export reports recovery. |
+| MATH1 | Math & Conversion · `/tools/length` · distance, metric, metres, km, cm | Nonnegative decimal text, at most 64 characters after trimming, converts exactly between km, m and cm with output units and no rounding. Decimal point only; no grouping commas, exponent notation or embedded units. Unit edits/swap invalidate the result. Reset restores km to m and clears input/output. Copy or download `flavio-length.txt`. |
+
+## Should Have · remaining post-launch candidates
 
 These are independently releasable candidates, not a bundled commitment. Start with small local operations. Reassess the order after observing support and maintenance costs.
 
 | ID | Category | Next useful outcome | Constraint or reason to defer |
 | --- | --- | --- | --- |
-| CODE1 | QR codes and barcodes | Turn plain text into a previewable, downloadable QR image | Verify round-trip scanning and payload capacity; no remote generation or automatic URL opening. |
 | SEC1 | Security and privacy | Compute a local SHA-256 checksum of selected file bytes and compare with a supplied digest | Use an established implementation; explain that matching bytes do not establish authorship or safety. Requires file handling. |
-| MATH1 | Mathematics and conversion | Convert between meters, centimeters and kilometers with units and explicit rounding | Small scope; validate decimal conventions and avoid implying precision not displayed. |
 | IMG1 | Images | Resize a static image with aspect lock, convert between supported formats and adjust lossy quality; compare dimensions and byte counts | Verify actual output type, orientation, transparency and metadata handling. Warn before lossy flattening. No promised size reduction. |
 | PDF1 | PDF and documents | Merge selected PDFs in chosen order or export a selected page range | Validate page bounds; reject unsupported protected documents without altering them. Review fidelity and library distribution terms first. |
 

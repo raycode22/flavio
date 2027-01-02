@@ -27,7 +27,7 @@ test('Coding Tools aliases load only DEV3 and shared controls; decoded addresses
     return url.origin === baseURL ? route.continue() : route.abort()
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Coding Tools' }).click()
+  await page.getByRole('button', { name: 'Coding Tools', exact: true }).click()
   const card = page.getByRole('link', { name: /Available.*URL component/ })
   for (const alias of [' PeRcEnT EnCoDe ', 'decode']) {
     await page.getByRole('searchbox').fill(alias)

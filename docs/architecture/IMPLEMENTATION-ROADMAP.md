@@ -1,6 +1,14 @@
 # Implementation roadmap · owner gates
 
-**Phase 7 · Post-MVP review, not release approval.** [Checkpoint evidence](../development/DEVELOPMENT.md#phase-7-review) confirms six working tools. The [PRD](../product/PRODUCT-REQUIREMENTS.md) distinguishes the three-tool internal evaluation from the cumulative six-tool public gate. Neither manual acceptance nor offline readiness follows from implementation. No subsequent milestone, dependency adoption, hosting, deployment or publication is authorized.
+## Current direction · eight-tool preview
+
+The owner's later approval selected CODE1, MATH1 and a Fluent-inspired UI refresh, with deployment deferred. The [current checkpoint](../development/DEVELOPMENT.md#eight-tool-preview--2027-01-02) covers eight implemented tools, responsive category controls, local icons and offline resources. The earlier Phase 7–8 proposals below are historical and no longer prohibit these approved additions. Shared acceptance requirements now cover all eight selected tools. No file/media/PDF/desktop work or publication is implied.
+
+Next: retain the working preview, collect physical-device/accessibility and reference-workload evidence, then address measured issues. Hosting, rights, deployment and release approval remain owner gates rather than reasons to invent additional features. Earlier route byte counts and browser results describe their named builds; use the current inventory after UI or dependency changes.
+
+## Historical Phase 7 · Post-MVP review, not release approval
+
+[Checkpoint evidence](../development/DEVELOPMENT.md#phase-7-review) confirmed six working tools. Neither manual acceptance nor offline readiness followed from implementation. Scope recommendations in this historical review are superseded only by the current owner direction above.
 
 ## Implemented through Phase 6E
 

@@ -1,0 +1,62 @@
+import { readFile } from 'node:fs/promises'
+import { expect, test } from '@playwright/test'
+
+test('length conversion round-trips exact decimals and invalidates results when units change', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('searchbox').fill('distance')
+  await page.getByRole('link', { name: /Length converter/ }).click()
+  const input = page.getByLabel('Length', { exact: true })
+  const result = page.getByLabel('Result', { exact: true })
+  const convert = page.getByRole('button', { name: 'Convert', exact: true })
+  await input.fill('1.25')
+  await convert.press('Enter')
+  await expect(result).toHaveValue('1250 m')
+  await page.getByLabel('To', { exact: true }).selectOption('cm')
+  await expect(result).toHaveValue('')
+  await expect(page.getByRole('button', { name: 'Copy', exact: true })).toBeDisabled()
+  await convert.click()
+  await expect(result).toHaveValue('125000 cm')
+  await page.getByRole('button', { name: 'Swap units' }).click()
+  await expect(result).toHaveValue('')
+  await input.fill('125000')
+  await convert.click()
+  await expect(result).toHaveValue('1.25 km')
+  const saved = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download .txt' }).click()
+  const download = await saved
+  expect(download.suggestedFilename()).toBe('flavio-length.txt')
+  expect(await readFile(await download.path(), 'utf8')).toBe('1.25 km')
+  await page.getByRole('button', { name: 'Reset', exact: true }).click()
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue('')
+  await expect(result).toHaveValue('')
+  await expect(page.getByLabel('From', { exact: true })).toHaveValue('km')
+  await expect(page.getByLabel('To', { exact: true })).toHaveValue('m')
+})
+
+test('length input errors preserve edits and zero results remain exportable on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto('/tools/length')
+  const input = page.getByLabel('Length', { exact: true })
+  const convert = page.getByRole('button', { name: 'Convert', exact: true })
+  for (const invalid of ['-1', '1,25', '1e3', '9'.repeat(65)]) {
+    await input.fill(invalid)
+    await convert.click()
+    await expect(input).toBeFocused()
+    await expect(input).toHaveValue(invalid)
+    await expect(page.getByRole('alert')).toContainText('Enter a nonnegative number')
+  }
+  await input.fill('0')
+  await convert.click()
+  await expect(page.getByLabel('Result', { exact: true })).toHaveValue('0 m')
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+    async writeText() { throw new DOMException('Denied', 'NotAllowedError') },
+  } }))
+  await page.getByRole('button', { name: 'Copy', exact: true }).click()
+  await expect(page.getByRole('main').getByRole('status')).toContainText('copy it manually')
+  await expect(page.getByRole('button', { name: 'Download .txt' })).toBeEnabled()
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.reload()
+  await expect(input).toHaveValue('')
+})

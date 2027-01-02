@@ -42,6 +42,10 @@ export default defineConfig({
         ['/icon-192.png', 'image/png'],
         ['/icon-512.png', 'image/png'],
         ['/manifest.webmanifest', 'application/manifest+json'],
+        ['/fluent-license.txt', 'text/plain'],
+        ['/third-party-licenses.txt', 'text/plain'],
+        ['/tailwind-license.txt', 'text/plain'],
+        ['/vite-license.txt', 'text/plain'],
       ] as const
       for (const [url, type] of publicResources) add(url, join(dir, url), type)
       entries.sort((a, b) => a.url < b.url ? -1 : a.url > b.url ? 1 : 0)

@@ -27,7 +27,7 @@ test('developer aliases load only Base64 and shared controls; decoded markup sta
     return url.origin === baseURL ? route.continue() : route.abort()
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Coding Tools' }).click()
+  await page.getByRole('button', { name: 'Coding Tools', exact: true }).click()
   const card = page.getByRole('link', { name: /Available.*Base64 text/ })
   for (const alias of [' EnCoDe ', 'decode']) {
     await page.getByRole('searchbox').fill(alias)

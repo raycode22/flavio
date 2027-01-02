@@ -106,6 +106,7 @@ const fixtures = [
   ['base64', 'café', 'Y2Fmw6k='],
   ['url-component', 'a+b /é', 'a%2Bb%20%2F%C3%A9'],
   ['uuid', '', /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/],
+  ['length', '1.25', '1250 m'],
 ] as const
 
 test('explicit preparation supports closed-tab offline restart, lazy tools, exports and empty filters', async ({ page, context, baseURL }) => {
@@ -135,12 +136,20 @@ test('explicit preparation supports closed-tab offline restart, lazy tools, expo
     await expect(tab.getByRole('searchbox')).toBeVisible()
   }
   await tab.reload()
-  for (const name of ['Image Tools', 'Video and Music/Audio Tools', 'PDF Tools', 'Security Tools', 'QR & Barcode Tools']) {
+  for (const name of ['Image Tools', 'Video and Music/Audio Tools', 'PDF Tools', 'Security Tools']) {
     await tab.getByRole('button', { name, exact: true }).click()
     await expect(tab.getByText(`No tools available yet in ${name}.`)).toHaveCount(1)
   }
   const paths = await tab.evaluate(async () => (await (await caches.open((await caches.keys())[0]!)).keys()).map(key => key.url))
   expect(paths).toContain(`${baseURL}/`)
+  for (const name of ['fluent-license.txt', 'third-party-licenses.txt', 'tailwind-license.txt', 'vite-license.txt']) {
+    const notice = await tab.evaluate(async path => {
+      const response = await fetch(path)
+      return { ok: response.ok, text: await response.text() }
+    }, `/${name}`)
+    expect(notice.ok).toBe(true)
+    expect(notice.text).toContain('Permission is hereby granted')
+  }
   expect(paths.every(url => url.startsWith(`${baseURL}/`) && !new URL(url).search && !url.includes('/tools/'))).toBe(true)
   const allowed = new Set([...paths, ...fixtures.map(([slug]) => `${baseURL}/tools/${slug}`), `${baseURL}/sw.js`].map(url => `GET ${url}`))
   expect(requests.filter(request => !allowed.has(request))).toEqual([])

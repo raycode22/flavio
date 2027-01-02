@@ -4,6 +4,18 @@ STATUS: BLOCKED
 
 Scope: [index](INDEX.md), [requirements](docs/product/PRODUCT-REQUIREMENTS.md), [decisions](docs/product/PRODUCT-DECISIONS.md) and [roadmap](docs/architecture/IMPLEMENTATION-ROADMAP.md). Each ID below incorporates its full [acceptance fixture and methods](docs/product/ACCEPTANCE-CRITERIA.md). Implementation checks and release evidence are separate; a passing automated check is not manual approval.
 
+## Current checkpoint · 2027-01-02
+
+The owner approved additional tools and a Fluent-inspired refresh, with deployment deferred. Eight tools now populate four of eight categories. Historical six-tool results below describe earlier builds, not this distribution. STATUS remains BLOCKED for public release, not for local development.
+
+- [x] CODE1: local lazy QR encoder, inert UTF-8 payload, explicit 2,331-byte capacity, PNG preview/download, stale invalidation, reset and recoverable canvas/export failure. Independent jsQR decoding verifies the actual downloaded Unicode PNG. A fresh offline tab generates and exports.
+- [x] MATH1: exact decimal km/m/cm conversion, unit labels, swap, stale invalidation, input validation, copy/download and default restoration. Unit and browser fixtures cover 1.25 km to meters/centimeters and back; offline export is exercised.
+- [x] UI integration: bundled Fluent icons, neutral light/dark surfaces, primary actions and panels, 44 px controls, responsive category disclosure with Escape/focus recovery. New tool views reflow at 320 px with 200% root text. These are automated probes, not manual accessibility sign-off.
+- [x] Distribution: cache the Fluent, dependency, stylesheet and Vite notices alongside all eight tools. Update-host fixtures serve them with correct MIME types.
+- [x] Current local verification: `npm run verify` passed lint, 130 unit tests, strict Vue type checking, build and 57 Chromium journeys. The update-only suite passed 6/6 with one worker. Node 26.13.1/npm 11.20.0 differ from the pinned release toolchain; Firefox/WebKit executables were absent. Inventory: 28 resources, 10 paths and 260,346 resource-body bytes for `0ad76fabdd292161`. See [current evidence](docs/development/DEVELOPMENT.md#eight-tool-preview--2027-01-02).
+- [x] Interrupted-session recovery: full verification repeated successfully on 2027-01-02; inspected the light desktop catalog and dark mobile length workspace in the integrated browser. No horizontal overflow in these spot checks; 1.25 km produced 1250 m. No staging, commit, push or deployment.
+- [ ] Remaining release work: reference-device responsiveness, physical Safari/Android/iOS and screen-reader acceptance, native installation/storage-pressure checks, rights and authorized staging. No deployment or publication performed.
+
 ## Six-tool implementation
 
 Sources: [catalog](docs/product/TOOL-CATALOG.md), [journeys](docs/product/USER-WORKFLOWS.md), [design](docs/product/UI-UX-DESIGN.md), [architecture](docs/architecture/ARCHITECTURE.md).
@@ -49,11 +61,11 @@ Per catalog and roadmap, these are not launch tasks. Track gates rather than shi
 
 - [ ] If triggered: JOB1 queued removal and abandonment, FILE1–2 picker/drop, original preservation, decoded-cost warnings and cancellation; ENG1 optional codec cache and recovery; EXT1 per-transfer consent.
 - [ ] After selection: SAVE1 pins/opt-in history; BATCH1 bounded retries; FLOW1 confirmed compatible handoff; DESK1 restricted native parity.
-- [ ] After selection: CODE1 independent QR scan, SEC1 digest comparison, MATH1 round-trip units, IMG1 resize fidelity, PDF1 ordered pages, AUD1 clip tolerance, VID1 oriented frame, CODE2 inert barcode read, ART1 gradient endpoints.
+- [ ] Still unselected: SEC1 digest comparison, IMG1 resize fidelity, PDF1 ordered pages, AUD1 clip tolerance, VID1 oriented frame, CODE2 inert barcode read, ART1 gradient endpoints. CODE1 and MATH1 are implemented above; physical-device acceptance remains open.
 
 ## Assumptions and conflicts
 
-- The mission authorizes work on committed requirements, not product expansion. Phase 8C code at `922ef47` supersedes the earlier online-only README and missing-worker observations. Historical evidence stays historical. No release, push or owner decisions implied.
+- The owner's later approval selected CODE1, MATH1 and the UI refresh, superseding the earlier no-expansion recommendation. Phase 8C code at `922ef47` supersedes online-only README and missing-worker observations. Historical evidence stays historical. Crucial release decisions remain with the owner; no commits, pushes or publication are part of this checkpoint.
 - Preserve existing dependencies and local work. Only isolated browser profiles with synthetic fixtures are used for destructive clearing tests.
 
 ## Verified checkpoints

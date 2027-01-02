@@ -2,6 +2,10 @@
 
 Phase 1 defines the accepted scope. Phase 2 records validation and architecture decisions. The [repository overview](README.md) explains how to run the development preview.
 
+## Current checkpoint · eight-tool development preview
+
+The owner approved QR generation, metric length conversion and a Fluent-inspired UI refresh before publication. The [current development evidence](docs/development/DEVELOPMENT.md#eight-tool-preview--2027-01-02) and [delivery ledger](PROGRESS.md) supersede six-tool scope and next-step statements in the historical phases below. Eight tools are implemented; deployment, physical-device acceptance and release approval remain separate. File, media, PDF, history and desktop capabilities are still unselected.
+
 | Start here | Authoritative for |
 | --- | --- |
 | [Product requirements](docs/product/PRODUCT-REQUIREMENTS.md) | Users, release gates, priorities, shared product constraints |

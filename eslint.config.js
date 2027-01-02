@@ -13,7 +13,8 @@ export default [
       parserOptions: { parser: ts.parser },
       globals: {
         HTMLButtonElement: 'readonly', HTMLElement: 'readonly', HTMLInputElement: 'readonly',
-        HTMLTextAreaElement: 'readonly', Worker: 'readonly', URL: 'readonly', MessageEvent: 'readonly', window: 'readonly',
+        HTMLTextAreaElement: 'readonly', HTMLCanvasElement: 'readonly', TextEncoder: 'readonly', document: 'readonly',
+        Worker: 'readonly', URL: 'readonly', MessageEvent: 'readonly', window: 'readonly',
       },
     },
   },
